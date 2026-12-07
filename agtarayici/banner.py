@@ -25,6 +25,7 @@ RULES = [
     (r"vsFTPd ([\d.]+)", "ftp", "vsftpd"),
     (r"ProFTPD ([\d.]+\w*)", "ftp", "ProFTPD"),
     (r"^220[^\n]*FTP", "ftp", ""),
+    (r"Server: Apache-Coyote", "http", "Apache Tomcat"),  # before "Apache\b", which matches it too
     (r"Server: Apache/([\d.]+)", "http", "Apache httpd"),
     (r"Server: Apache\b", "http", "Apache httpd"),
     (r"Server: nginx(?:/([\d.]+))?", "http", "nginx"),

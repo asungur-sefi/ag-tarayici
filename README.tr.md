@@ -75,6 +75,7 @@ Findings: 5 Critical, 7 High, 6 Medium, 8 Low, 0 Info
 [Critical] 192.168.56.101:1524 Shell prompt without login
 [High] 192.168.56.101:21 FTP allows anonymous login
 [High] 192.168.56.101:23 Telnet service is open
+...
 [High] 192.168.56.101:3632 distccd is reachable from the network
 [Medium] 192.168.56.101:53 DNS server answers recursive queries
 [Low] 192.168.56.101:8180 Default web page is shown ('setup Tomcat successfully')
@@ -87,7 +88,7 @@ Neden `--timeout 12`? 2121'deki ProFTPD selam vermeden önce yaklaşık 10 saniy
 
 | ID | Ne arar | Şiddet |
 |---|---|---|
-| `open-shell` | Banner bir kabuk istemi (`root@host:/#`), yani bağlanan herkes komut çalıştırabilir. Sadece banner'ı okur, asla komut göndermez. | Critical |
+| `open-shell` | Banner bir kabuk istemi (`root@host:/#`, `C:\Windows\system32>`), yani bağlanan herkes komut çalıştırabilir. Kontrol sadece banner'ı okur. (Tarayıcı, önce hiçbir şey söylemeyen servislere bir HTTP isteği gönderir; bu yüzden sessiz bir kabuk bulunamaz.) | Critical |
 | `redis-noauth` | Redis parolasız `PING`'e cevap veriyor | Critical |
 | `docker-api` | Docker API (2375) kimlik doğrulamasız cevap veriyor | Critical |
 | `cve-possible` | NVD bu ürün ve sürüm için CVE listeliyor (`--cve`) | CVSS'e göre |
@@ -99,7 +100,7 @@ Neden `--timeout 12`? 2121'deki ProFTPD selam vermeden önce yaklaşık 10 saniy
 | `dns-recursion` | DNS sunucusu herkese açık çözümleyici (`--udp`) | Medium |
 | `http-dirlist` | Web sunucusu klasör içeriğini listeliyor (`Index of /`) | Medium |
 | `tls-cert` | TLS sertifikası kendinden imzalı, süresi dolmuş veya güvenilmeyen | Medium |
-| `tls-old` | Sunucu TLS 1.0 veya 1.1 kabul ediyor | Medium |
+| `tls-old` | Sunucu TLS 1.0 veya 1.1 kabul ediyor (bu bilgisayar eski TLS'i deneyemiyorsa Info) | Medium / Info |
 | `new-port` | Port şimdi açık ama eski taramada yoktu (`--compare`) | Medium |
 | `http-default` | Apache, nginx, IIS veya Tomcat varsayılan sayfası | Low |
 | `http-headers` | Güvenlik başlıkları eksik | Low |
@@ -149,7 +150,7 @@ Aynı hedef, aynı gün, ikisi de Kali'den. Nmap: `nmap -sT -p- -sV -sC -T4` ([`
 - **Yavaş banner'lar kaçabilir.** `--timeout` değerini artırın (ProFTPD örneğine bakın).
 - **İsimle CVE eşleştirme** başka bir üreticinin aynı adlı ürününün CVE'lerini ya da kullanılmayan bir özelliğin CVE'lerini getirebilir (örneğin vsftpd 2.3.4, bir TLS sorunu olan CVE-2021-3618 ile de eşleşti). Bunları sonuç değil, ipucu olarak okuyun.
 - **Windows'ta UDP:** test makinemde Windows, VirtualBox host-only ağından gelen UDP cevaplarını düşürdü (Windows'un kendi `nslookup`'ı da başarısız oldu), WSL'deki Kali ise aldı. `--udp` Windows'ta bir şey bulmazsa Linux'tan deneyin.
-- MongoDB, SMBv1 ve parola deneme kontrolleri yok. Exploit yok, bilerek.
+- MongoDB parolasız erişim kontrolü yok (27017 sadece riskli port olarak işaretlenir); SMBv1 ve parola deneme kontrolleri de yok. Exploit yok, bilerek.
 
 ## Lisans
 

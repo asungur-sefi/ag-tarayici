@@ -1,6 +1,6 @@
 # Scan Report
 
-Date: 2026-12-07 19:23
+Date: 2026-12-07 19:30
 
 ## Summary
 
@@ -236,7 +236,7 @@ Missing: x-frame-options, content-security-policy, x-content-type-options. These
 | 6667/tcp | irc |  |  |
 | 6697/tcp | irc |  |  |
 | 8009/tcp | ajp13 |  |  |
-| 8180/tcp | http | Apache httpd |  |
+| 8180/tcp | http | Apache Tomcat |  |
 | 8787/tcp |  |  |  |
 | 43626/tcp |  |  |  |
 | 47135/tcp |  |  |  |

@@ -9,6 +9,7 @@ CASES = [
     ("220 (vsFTPd 2.3.4)", 21, ("ftp", "vsftpd", "2.3.4")),
     ("220 ProFTPD 1.3.1 Server (Debian)", 2121, ("ftp", "ProFTPD", "1.3.1")),
     ("HTTP/1.1 200 OK\r\nServer: Apache/2.2.8 (Ubuntu) DAV/2\r\n", 80, ("http", "Apache httpd", "2.2.8")),
+    ("HTTP/1.1 200 OK\r\nServer: Apache-Coyote/1.1\r\n", 8180, ("http", "Apache Tomcat", "")),
     ("HTTP/1.1 200 OK\r\nServer: nginx\r\n", 8080, ("http", "nginx", "")),
     ("HTTP/1.1 200 OK\r\nServer: nginx\r\n", 443, ("https", "nginx", "")),
     ("HTTP/1.1 200 OK\r\nServer: Microsoft-IIS/10.0\r\n", 80, ("http", "Microsoft IIS", "10.0")),

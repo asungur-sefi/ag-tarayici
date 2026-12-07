@@ -75,6 +75,7 @@ Findings: 5 Critical, 7 High, 6 Medium, 8 Low, 0 Info
 [Critical] 192.168.56.101:1524 Shell prompt without login
 [High] 192.168.56.101:21 FTP allows anonymous login
 [High] 192.168.56.101:23 Telnet service is open
+...
 [High] 192.168.56.101:3632 distccd is reachable from the network
 [Medium] 192.168.56.101:53 DNS server answers recursive queries
 [Low] 192.168.56.101:8180 Default web page is shown ('setup Tomcat successfully')
@@ -87,7 +88,7 @@ Why `--timeout 12`? ProFTPD on port 2121 waits about 10 seconds before it says h
 
 | ID | What it looks for | Severity |
 |---|---|---|
-| `open-shell` | The banner is a shell prompt (`root@host:/#`), so anyone can run commands. Only reads the banner, never sends a command. | Critical |
+| `open-shell` | The banner is a shell prompt (`root@host:/#`, `C:\Windows\system32>`), so anyone can run commands. The check only reads the banner. (The scanner sends one HTTP request to services that say nothing first, so a silent shell is not found.) | Critical |
 | `redis-noauth` | Redis answers `PING` without a password | Critical |
 | `docker-api` | Docker API (2375) answers without authentication | Critical |
 | `cve-possible` | NVD lists CVEs for the product and version (`--cve`) | by CVSS |
@@ -99,7 +100,7 @@ Why `--timeout 12`? ProFTPD on port 2121 waits about 10 seconds before it says h
 | `dns-recursion` | DNS server is an open resolver (`--udp`) | Medium |
 | `http-dirlist` | Web server lists folder contents (`Index of /`) | Medium |
 | `tls-cert` | TLS certificate is self-signed, expired or not trusted | Medium |
-| `tls-old` | Server accepts TLS 1.0 or 1.1 | Medium |
+| `tls-old` | Server accepts TLS 1.0 or 1.1 (Info if this computer cannot test old TLS) | Medium / Info |
 | `new-port` | Port is open now but was not in the old scan (`--compare`) | Medium |
 | `http-default` | Default page of Apache, nginx, IIS or Tomcat | Low |
 | `http-headers` | Security headers are missing | Low |
@@ -149,7 +150,7 @@ Same target, same day, both from Kali. Nmap: `nmap -sT -p- -sV -sC -T4` ([`lab/n
 - **Slow banners can be missed.** Raise `--timeout` (see the ProFTPD example).
 - **CVE matching by name** can pick up CVEs of a product with the same name from another vendor, or CVEs for a feature that is not used (for example vsftpd 2.3.4 also matched CVE-2021-3618, a TLS issue). Read them as leads, not as results.
 - **UDP on Windows:** on my test machine Windows dropped UDP replies coming from the VirtualBox host-only network (Windows' own `nslookup` failed too), while Kali in WSL got them. If `--udp` finds nothing on Windows, try it from Linux.
-- No MongoDB, SMBv1 or brute-force checks. No exploits, on purpose.
+- No MongoDB no-password check (port 27017 is only flagged as a risky port), no SMBv1 and no brute-force checks. No exploits, on purpose.
 
 ## License
 

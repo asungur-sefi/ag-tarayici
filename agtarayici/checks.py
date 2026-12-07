@@ -58,8 +58,9 @@ def check_telnet(ip: str, port: Port, timeout: float) -> Finding | None:
                    "Turn off Telnet. Use SSH instead.")
 
 
-# Last line of the banner looks like a shell prompt: user@host:/path# , sh-4.2# , bash-5.1$
-SHELL_PROMPT = re.compile(r"^(?:\S+@\S+:\S*|(?:ba)?sh-[\d.]+)[#$]$")
+# Last line of the banner looks like a shell prompt:
+# user@host:/path# , [root@host ~]# , sh-4.2# , bash-5.1$ , C:\Windows\system32>
+SHELL_PROMPT = re.compile(r"^(?:(?:\S+@\S+:\S*|\[\S+@\S+ [^\]]*\]|(?:ba)?sh-[\d.]+)[#$]|[A-Za-z]:\\[^>]*>)$")
 
 
 def check_open_shell(ip: str, port: Port, timeout: float) -> Finding | None:

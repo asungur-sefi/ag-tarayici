@@ -29,13 +29,16 @@ class TestPortChecks(unittest.TestCase):
                 self.assertEqual(check_risky_port(IP, Port(number), T).severity, severity)
 
     def test_open_shell(self):
-        for banner in ["root@metasploitable:/# ", "www-data@web:~$ ", "sh-4.2# "]:
+        for banner in ["root@metasploitable:/# ", "www-data@web:~$ ", "sh-4.2# ", "[root@centos ~]# ",
+                       "Microsoft Windows [Version 10.0.19045]\r\n\r\nC:\\Windows\\system32>"]:
             with self.subTest(banner=banner):
                 f = check_open_shell(IP, Port(1524, banner=banner), T)
                 self.assertEqual((f.check_id, f.severity), ("open-shell", "Critical"))
         for banner in ["", "220 (vsFTPd 2.3.4)\r\n", "SSH-2.0-OpenSSH_4.7p1\n", "# comment line\nmore"]:
             with self.subTest(banner=banner):
                 self.assertIsNone(check_open_shell(IP, Port(1524, banner=banner), T))
+        host = Host(IP, ports=[Port(1524, banner="root@metasploitable:/# ")])
+        self.assertIn("open-shell", {f.check_id for f in run_checks(host, T)})  # listed in CHECKS
 
     def test_version_disclosure(self):
         f = check_version_disclosure(IP, Port(21, product="vsftpd", version="2.3.4"), T)
