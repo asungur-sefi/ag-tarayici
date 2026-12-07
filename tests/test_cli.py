@@ -25,6 +25,18 @@ class TestCli(unittest.TestCase):
     def test_bad_ports(self):
         self.assertEqual(run(["127.0.0.1", "-p", "0"]), 2)
 
+    def test_all_ports_and_ports_conflict(self):
+        self.assertEqual(run(["127.0.0.1", "--all-ports", "-p", "80"]), 2)
+
+    def test_cidr_localhost(self):
+        port = start_server(lambda c: c.sendall(b"SSH-2.0-OpenSSH_8.9p1 Ubuntu-3\r\n"))
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "r")
+            self.assertEqual(run(["127.0.0.1/32", "-p", str(port), "-o", out]), 0)
+            with open(out + ".json", encoding="utf-8") as f:
+                host = json.load(f)["hosts"][0]
+            self.assertEqual(host["os_guess"], "Linux (Ubuntu)")
+
     def test_end_to_end(self):
         port = start_server(lambda c: c.sendall(b"220 (vsFTPd 2.3.4)\r\n"))
         with tempfile.TemporaryDirectory() as d:

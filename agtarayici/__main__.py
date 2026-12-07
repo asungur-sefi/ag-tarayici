@@ -3,6 +3,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 from .banner import grab_banner, parse_banner
+from .discovery import discover, guess_os, ping_ttl
 from .models import Host
 from .portscan import DEFAULT_TIMEOUT, scan_ports
 from .report import format_table, write_reports
@@ -19,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="agtarayici", description="Network scanner for pentest recon.")
     p.add_argument("target", help="IP or CIDR, e.g. 192.168.56.101 or 192.168.56.0/24")
     p.add_argument("-p", "--ports", help="ports, e.g. 22,80,8000-8100 (default: top ~110)")
+    p.add_argument("--all-ports", action="store_true", help="scan all ports 1-65535")
     p.add_argument("--threads", type=int, default=100, help="parallel connections (default 100)")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                    help=f"connect timeout in seconds (default {DEFAULT_TIMEOUT})")
@@ -41,22 +43,34 @@ def scan_host(ip: str, ports: list[int], timeout: float, threads: int) -> Host:
         for port, banner in zip(host.ports, banners):
             port.banner = banner
             port.service, port.product, port.version = parse_banner(banner, port.number)
+    host.os_guess = guess_os(ping_ttl(ip, timeout), [p.banner for p in host.ports])
     return host
 
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.all_ports and args.ports:
+        print("error: use -p or --all-ports, not both", file=sys.stderr)
+        return 2
     try:
         ips = parse_targets(args.target)
         ports = parse_ports(args.ports) if args.ports else TOP_PORTS
     except ValueError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
+    if args.all_ports:
+        ports = list(range(1, 65536))
     if needs_permission(ips) and not args.i_have_permission:
         print(PERMISSION_WARNING, file=sys.stderr)
         return 2
 
-    hosts = [scan_host(ip, ports, args.timeout, args.threads) for ip in ips]
+    live = ips
+    if len(ips) > 1:  # one target: the user says it is up, so skip discovery
+        print(f"[*] looking for live hosts in {args.target}", file=sys.stderr)
+        live = discover(ips, args.timeout, args.threads)
+        print(f"[*] {len(live)}/{len(ips)} hosts alive", file=sys.stderr)
+    # shortcut: hosts are scanned one after another; scan hosts in parallel too if big networks feel slow.
+    hosts = [scan_host(ip, ports, args.timeout, args.threads) for ip in live]
     findings = []
 
     print(format_table(hosts))
