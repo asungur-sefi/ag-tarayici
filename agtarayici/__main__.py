@@ -8,6 +8,7 @@ from .banner import grab_banner, parse_banner
 from .discovery import discover, guess_os, ping_ttl
 from .models import Host
 from .portscan import DEFAULT_TIMEOUT, scan_ports
+from .probes import probe_version
 from .checks import run_checks
 from .cve import cve_findings
 from .report import compare, format_table, new_port_findings, sort_findings, summary_line, write_reports
@@ -51,6 +52,10 @@ def scan_host(ip: str, ports: list[int], timeout: float, threads: int) -> Host:
         for port, banner in zip(host.ports, banners):
             port.banner = banner
             port.service, port.product, port.version = parse_banner(banner, port.number)
+        found = pool.map(lambda p: probe_version(ip, p, timeout), host.ports)  # services that wait for us
+        for port, product_version in zip(host.ports, found):
+            if product_version:
+                port.product, port.version = product_version
     host.os_guess = guess_os(ping_ttl(ip, timeout), [p.banner for p in host.ports])
     return host
 

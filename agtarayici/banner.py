@@ -4,6 +4,8 @@ import ssl
 
 TLS_PORTS = {443, 465, 636, 993, 995, 8443}
 HTTP_PORTS = {80, 443, 5000, 8000, 8008, 8080, 8443, 8888}
+FTP_PORTS = {21, 2121}
+FTP_WAIT = 15.0  # ProFTPD waits ~10 s for a reverse DNS lookup before it says "220"
 
 SERVICE_NAMES = {
     21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "dns", 80: "http",
@@ -70,6 +72,8 @@ def grab_banner(ip: str, port: int, timeout: float) -> str:
                 ctx.verify_mode = ssl.CERT_NONE  # we only read, we do not trust
                 sock = ctx.wrap_socket(raw)  # takes over raw's connection, so close sock too
             with sock:
+                if port in FTP_PORTS:
+                    sock.settimeout(max(timeout, FTP_WAIT))
                 data = _recv(sock)
                 if not data:
                     sock.sendall(b"HEAD / HTTP/1.0\r\n\r\n")

@@ -1,6 +1,8 @@
 import time
 import unittest
+from unittest import mock
 
+from agtarayici import banner
 from agtarayici.banner import grab_banner, parse_banner
 from tests.helpers import start_server
 
@@ -44,6 +46,15 @@ class TestGrab(unittest.TestCase):
                 conn.sendall(b"HTTP/1.0 200 OK\r\nServer: TestSrv/1.0\r\n\r\n")
         port = start_server(http)
         self.assertIn("Server: TestSrv/1.0", grab_banner("127.0.0.1", port, TIMEOUT))
+
+    def test_grab_slow_ftp_greeting(self):
+        # ProFTPD on Metasploitable waits ~10 s before "220", much longer than the connect timeout
+        def slow(conn):
+            time.sleep(TIMEOUT * 3)
+            conn.sendall(b"220 ProFTPD 1.3.1 Server (Debian)\r\n")
+        port = start_server(slow)
+        with mock.patch.object(banner, "FTP_PORTS", {port}):
+            self.assertIn("ProFTPD 1.3.1", grab_banner("127.0.0.1", port, TIMEOUT))
 
     def test_grab_silent_server(self):
         port = start_server(lambda c: time.sleep(5))

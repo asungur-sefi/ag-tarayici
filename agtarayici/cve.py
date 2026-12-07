@@ -24,6 +24,8 @@ CPE_PRODUCTS = {
     "OpenSSH": "openbsd:openssh", "vsftpd": "*:vsftpd", "ProFTPD": "proftpd:proftpd",
     "Apache httpd": "apache:http_server", "nginx": "*:nginx", "MySQL": "oracle:mysql",
     "Postfix": "postfix:postfix", "Microsoft IIS": "microsoft:internet_information_services",
+    "Samba": "samba:samba", "ISC BIND": "isc:bind", "UnrealIRCd": "unrealircd:unrealircd",
+    "Apache Tomcat": "apache:tomcat",
 }
 
 # shortcut: not thread-safe; cve_findings asks one port at a time. Add a lock if lookups go parallel.

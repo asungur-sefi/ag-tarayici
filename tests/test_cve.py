@@ -40,6 +40,7 @@ class TestCve(unittest.TestCase):
         self.assertEqual(build_query("OpenSSH", "4.7p1")["virtualMatchString"], "cpe:2.3:a:openbsd:openssh:4.7")
         self.assertEqual(build_query("Apache httpd", "2.2.8")["virtualMatchString"], "cpe:2.3:a:apache:http_server:2.2.8")
         self.assertEqual(build_query("vsftpd", "2.3.4")["virtualMatchString"], "cpe:2.3:a:*:vsftpd:2.3.4")
+        self.assertEqual(build_query("Samba", "3.0.20-Debian")["virtualMatchString"], "cpe:2.3:a:samba:samba:3.0.20")
         self.assertEqual(build_query("FooServer", "1.2")["keywordSearch"], "FooServer 1.2")
 
     def test_parse_nvd(self):
