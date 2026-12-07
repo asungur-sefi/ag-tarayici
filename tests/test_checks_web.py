@@ -1,4 +1,5 @@
 import os
+import socket
 import ssl
 import unittest
 import warnings
@@ -27,6 +28,21 @@ def tls_server(old: bool) -> int:
         with ctx.wrap_socket(conn, server_side=True) as tls:
             tls.recv(1)
     return start_server(handler)
+
+
+def old_tls_works(port: int) -> bool:
+    """Can this machine do a TLS 1.0/1.1 handshake at all? (Some Linux builds turn it off.)"""
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    ctx.check_hostname, ctx.verify_mode = False, ssl.CERT_NONE
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", DeprecationWarning)
+        ctx.minimum_version, ctx.maximum_version = ssl.TLSVersion.TLSv1, ssl.TLSVersion.TLSv1_1
+    try:
+        ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+        with socket.create_connection((IP, port), timeout=T) as raw, ctx.wrap_socket(raw):
+            return True
+    except (OSError, ValueError):
+        return False
 
 
 class TestHttpChecks(unittest.TestCase):
@@ -77,6 +93,9 @@ class TestTlsChecks(unittest.TestCase):
         self.assertTrue(f is None or f.severity == "Info")  # Info = this computer cannot test old TLS
 
     def test_old_tls_found(self):
+        port = tls_server(old=True)
+        if not old_tls_works(port):
+            self.skipTest("this computer's OpenSSL cannot speak TLS 1.0/1.1")
         f = check_tls_old(IP, Port(tls_server(old=True), service="https"), T)
         self.assertEqual((f.check_id, f.severity), ("tls-old", "Medium"))
 
