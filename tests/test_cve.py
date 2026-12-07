@@ -1,3 +1,6 @@
+import contextlib
+import http.client
+import io
 import json
 import os
 import tempfile
@@ -34,8 +37,9 @@ class TestCve(unittest.TestCase):
         self.assertEqual(normalize_version("abc"), "")
 
     def test_build_query(self):
-        self.assertEqual(build_query("OpenSSH", "4.7p1")["virtualMatchString"], "cpe:2.3:a:*:openssh:4.7")
-        self.assertEqual(build_query("Apache httpd", "2.2.8")["virtualMatchString"], "cpe:2.3:a:*:http_server:2.2.8")
+        self.assertEqual(build_query("OpenSSH", "4.7p1")["virtualMatchString"], "cpe:2.3:a:openbsd:openssh:4.7")
+        self.assertEqual(build_query("Apache httpd", "2.2.8")["virtualMatchString"], "cpe:2.3:a:apache:http_server:2.2.8")
+        self.assertEqual(build_query("vsftpd", "2.3.4")["virtualMatchString"], "cpe:2.3:a:*:vsftpd:2.3.4")
         self.assertEqual(build_query("FooServer", "1.2")["keywordSearch"], "FooServer 1.2")
 
     def test_parse_nvd(self):
@@ -56,6 +60,17 @@ class TestCve(unittest.TestCase):
             raise urllib.error.URLError("no internet")
         self.assertEqual(lookup("vsftpd", "2.3.4", self.cache, fetch=broken), [])
         self.assertFalse(os.path.exists(self.cache))
+
+    def test_bad_responses(self):
+        def truncated(params):
+            raise http.client.IncompleteRead(b"{")
+        cases = {"truncated": truncated, "not a dict": lambda p: [],
+                 "missing cve": lambda p: {"vulnerabilities": [{"x": 1}]},
+                 "missing cvssData": lambda p: {"vulnerabilities": [
+                     {"cve": {"id": "CVE-1", "metrics": {"cvssMetricV31": [{}]}}}]}}
+        for name, fetch in cases.items():
+            with self.subTest(name), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(lookup("x", "1.0", self.cache, fetch=fetch), [])
 
     def test_findings(self):
         host = Host("10.0.0.5", ports=[Port(21, product="vsftpd", version="2.3.4"), Port(80, service="http")])

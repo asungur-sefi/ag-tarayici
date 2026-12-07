@@ -25,6 +25,9 @@ class TestCli(unittest.TestCase):
     def test_bad_ports(self):
         self.assertEqual(run(["127.0.0.1", "-p", "0"]), 2)
 
+    def test_bad_output_folder_fails_before_scan(self):
+        self.assertEqual(run(["127.0.0.1", "-p", "1", "-o", os.path.join("no_such_dir_x", "r")]), 2)
+
     def test_compare_bad_file(self):
         with tempfile.TemporaryDirectory() as d:
             bad = os.path.join(d, "old.json")

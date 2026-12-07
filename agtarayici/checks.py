@@ -5,6 +5,7 @@ import ftplib
 import http.client
 import socket
 import ssl
+import sys
 import warnings
 
 from .banner import HTTP_PORTS, TLS_PORTS
@@ -76,7 +77,7 @@ def check_ftp_anon(ip: str, port: Port, timeout: float) -> Finding | None:
     if port.service != "ftp":
         return None
     try:
-        with ftplib.FTP(timeout=timeout) as ftp:
+        with ftplib.FTP(timeout=timeout, encoding="latin-1") as ftp:  # greetings are not always UTF-8
             ftp.connect(ip, port.number)
             ftp.login("anonymous", "anonymous@example.com")  # the public guest account, not a password guess
     except (OSError, ftplib.Error, EOFError):
@@ -249,7 +250,11 @@ def run_checks(host: Host, timeout: float) -> list[Finding]:
     findings = []
     for port in host.ports:
         for check in CHECKS:
-            finding = check(host.ip, port, timeout)
+            try:
+                finding = check(host.ip, port, timeout)
+            except Exception as e:  # backstop: one strange service must not lose the whole scan
+                print(f"[!] {check.__name__} failed on {host.ip}:{port.number}: {e!r}", file=sys.stderr)
+                continue
             if finding:
                 findings.append(finding)
     return findings

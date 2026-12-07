@@ -17,11 +17,13 @@ CACHE_PATH = os.path.join(os.path.expanduser("~"), ".agtarayici_cache.json")
 CACHE_DAYS = 7
 MIN_GAP = 6.0  # NVD allows 5 requests per 30 s without an API key
 
-# our product name -> NVD CPE product name. The vendor is "*" because vendor names
-# change over time (vsftpd is "vsftpd_project", nginx moved to "f5").
+# our product name -> NVD CPE "vendor:product". Fixed vendors stop generic names like
+# "http_server" from matching other vendors' products. "*" only where the vendor name
+# changed over time (vsftpd became "vsftpd_project", nginx moved to "f5").
 CPE_PRODUCTS = {
-    "OpenSSH": "openssh", "vsftpd": "vsftpd", "ProFTPD": "proftpd", "Apache httpd": "http_server",
-    "nginx": "nginx", "MySQL": "mysql", "Postfix": "postfix", "Microsoft IIS": "internet_information_services",
+    "OpenSSH": "openbsd:openssh", "vsftpd": "*:vsftpd", "ProFTPD": "proftpd:proftpd",
+    "Apache httpd": "apache:http_server", "nginx": "*:nginx", "MySQL": "oracle:mysql",
+    "Postfix": "postfix:postfix", "Microsoft IIS": "microsoft:internet_information_services",
 }
 
 _last_request = 0.0
@@ -36,7 +38,7 @@ def build_query(product: str, version: str) -> dict[str, str]:
     ver = normalize_version(version)
     if product in CPE_PRODUCTS:
         # virtualMatchString also matches version ranges ("all versions before 7.7")
-        return {"virtualMatchString": f"cpe:2.3:a:*:{CPE_PRODUCTS[product]}:{ver}", "resultsPerPage": "2000"}
+        return {"virtualMatchString": f"cpe:2.3:a:{CPE_PRODUCTS[product]}:{ver}", "resultsPerPage": "2000"}
     return {"keywordSearch": f"{product} {ver}", "resultsPerPage": "2000"}
 
 
@@ -85,7 +87,8 @@ def lookup(product: str, version: str, cache_path: str = CACHE_PATH, fetch=None,
         return entry["cves"]
     try:
         cves = parse_nvd((fetch or _fetch_nvd)(build_query(product, version)))
-    except (OSError, ValueError) as e:  # URLError, timeout, bad JSON
+    except Exception as e:  # network errors, cut-off or strange answers: warn and go on without CVEs
+
         print(f"[!] CVE lookup failed for {product} {version}: {e}", file=sys.stderr)
         return []
     cache[key] = {"time": now(), "cves": cves}

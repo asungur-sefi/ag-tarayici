@@ -37,6 +37,12 @@ class TestAuthChecks(unittest.TestCase):
         port = fake_ftp(b"530 login incorrect\r\n")
         self.assertIsNone(check_ftp_anon(IP, Port(port, service="ftp"), T))
 
+    def test_ftp_non_utf8_greeting(self):
+        def handler(conn):  # Turkish greeting in cp1254, not UTF-8; then the server hangs up
+            conn.sendall(b"220 Ho\xfe geldiniz FTP\r\n")
+        port = start_server(handler)
+        self.assertIsNone(check_ftp_anon(IP, Port(port, service="ftp"), T))
+
     def test_redis_noauth(self):
         port = fake_redis(b"+PONG\r\n")
         f = check_redis_noauth(IP, Port(port, service="redis"), T)

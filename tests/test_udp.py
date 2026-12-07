@@ -38,6 +38,13 @@ class TestDns(unittest.TestCase):
     def test_recursion_not_available(self):
         self.assertFalse(parse_dns_recursion(self.answer(0x1234, 0x8100, 1), 0x1234))
 
+    def test_recursion_servfail_in_offline_lab(self):
+        # a recursive server with no internet: RA set, SERVFAIL (rcode 2), no answers
+        self.assertTrue(parse_dns_recursion(self.answer(0x1234, 0x8182, 0), 0x1234))
+
+    def test_recursion_refused(self):
+        self.assertFalse(parse_dns_recursion(self.answer(0x1234, 0x8185, 0), 0x1234))
+
     def test_wrong_txid(self):
         self.assertFalse(parse_dns_recursion(self.answer(0x9999, 0x8180, 1), 0x1234))
 

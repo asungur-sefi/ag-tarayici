@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -69,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
         ports = list(range(1, 65536))
     if needs_permission(ips) and not args.i_have_permission:
         print(PERMISSION_WARNING, file=sys.stderr)
+        return 2
+    out_dir = os.path.dirname(args.output)
+    if out_dir and not os.path.isdir(out_dir):  # fail now, not after a long scan
+        print(f"error: folder {out_dir} does not exist", file=sys.stderr)
         return 2
     old_scan = None
     if args.compare:  # read it before scanning, so a bad file fails fast

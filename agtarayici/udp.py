@@ -42,11 +42,13 @@ def build_dns_query(name: str = "example.com", txid: int = 0x1234) -> bytes:
 
 
 def parse_dns_recursion(data: bytes, txid: int) -> bool:
-    """True if this is our answer, recursion is available, and it has an answer."""
+    """True if this is our answer, recursion is available (RA) and the server did not refuse us.
+    No answer is needed: in an offline lab a recursive server says SERVFAIL. Nmap's dns-recursion does the same."""
     if len(data) < 12:
         return False
-    rid, flags, _, ancount = struct.unpack(">HHHH", data[:8])
-    return rid == txid and bool(flags & 0x8000) and bool(flags & 0x0080) and ancount > 0
+    rid, flags = struct.unpack(">HH", data[:4])
+    refused = (flags & 0x000F) == 5
+    return rid == txid and bool(flags & 0x8000) and bool(flags & 0x0080) and not refused
 
 
 def _ask(ip: str, port: int, payload: bytes, timeout: float) -> bytes | None:

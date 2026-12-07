@@ -1,5 +1,9 @@
+import contextlib
+import io
 import unittest
+from unittest import mock
 
+from agtarayici import checks
 from agtarayici.checks import check_risky_port, check_telnet, check_version_disclosure, run_checks
 from agtarayici.models import Host, Port
 
@@ -26,6 +30,16 @@ class TestPortChecks(unittest.TestCase):
         self.assertEqual((f.check_id, f.severity), ("version-disclosure", "Low"))
         self.assertIn("vsftpd 2.3.4", f.title)
         self.assertIsNone(check_version_disclosure(IP, Port(21, product="vsftpd"), T))
+
+    def test_run_checks_survives_a_broken_check(self):
+        def broken(ip, port, timeout):
+            raise RuntimeError("bug in a check")
+        host = Host(IP, ports=[Port(23, service="telnet")])
+        with mock.patch.object(checks, "CHECKS", [broken, check_telnet]), \
+                contextlib.redirect_stderr(io.StringIO()) as err:
+            ids = [f.check_id for f in run_checks(host, T)]
+        self.assertEqual(ids, ["telnet-open"])
+        self.assertIn("broken", err.getvalue())
 
     def test_run_checks(self):
         host = Host(IP, ports=[Port(23, service="telnet"), Port(3389, service="rdp")])
