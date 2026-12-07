@@ -24,6 +24,8 @@ def tls_server(old: bool) -> int:
             warnings.simplefilter("ignore", DeprecationWarning)
             ctx.minimum_version = ssl.TLSVersion.TLSv1
         ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+    else:  # some systems (Kali) allow TLS 1.0 by default, so say "modern" explicitly
+        ctx.minimum_version = ssl.TLSVersion.TLSv1_2
     def handler(conn):
         with ctx.wrap_socket(conn, server_side=True) as tls:
             tls.recv(1)
