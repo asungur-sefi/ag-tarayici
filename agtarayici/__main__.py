@@ -7,6 +7,7 @@ from .discovery import discover, guess_os, ping_ttl
 from .models import Host
 from .portscan import DEFAULT_TIMEOUT, scan_ports
 from .checks import run_checks
+from .cve import cve_findings
 from .report import format_table, sort_findings, summary_line, write_reports
 from .udp import scan_udp
 from .targets import TOP_PORTS, needs_permission, parse_ports, parse_targets
@@ -24,6 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-p", "--ports", help="ports, e.g. 22,80,8000-8100 (default: top ~110)")
     p.add_argument("--all-ports", action="store_true", help="scan all ports 1-65535")
     p.add_argument("--udp", action="store_true", help="also check SNMP (161) and DNS (53) over UDP")
+    p.add_argument("--cve", action="store_true", help="look up possible CVEs for found versions (NVD, needs internet)")
     p.add_argument("--threads", type=int, default=100, help="parallel connections (default 100)")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                    help=f"connect timeout in seconds (default {DEFAULT_TIMEOUT})")
@@ -77,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
     for ip in live:
         host = scan_host(ip, ports, args.timeout, args.threads)
         findings += run_checks(host, args.timeout)
+        if args.cve:
+            findings += cve_findings(host)
         if args.udp:
             udp_ports, udp_findings = scan_udp(ip, args.timeout)
             host.ports += udp_ports
