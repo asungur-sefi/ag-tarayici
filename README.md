@@ -8,6 +8,18 @@
 
 I built it to learn how tools like Nmap work inside, and to practise the recon part of a penetration test.
 
+## Goal
+
+When a penetration tester starts work on a new network, the first hour is about these questions:
+
+1. Which machines are on the network?
+2. Which ports are open, and which service runs behind each one?
+3. Which services are set up wrong (no password, anonymous login, old protocols)?
+4. What was forgotten, or should never be reachable from the network?
+5. Do the versions I found have known vulnerabilities?
+
+This tool answers them with one command, as a list of findings sorted by severity, each with a fix. It needs no install and no admin rights.
+
 ## Warning
 
 Use this tool **only on systems you own or have written permission to test.** Scanning other people's networks can be illegal. Public (non-private) IP addresses are refused unless you add `--i-have-permission`.
@@ -142,6 +154,23 @@ Same target, same day, both from Kali. Nmap: `nmap -sT -p- -sV -sC -T4` ([`lab/n
 
 **Summary:** Nmap knows many more services and protocols. Its version detection uses a large database of probes and patterns; this tool only reads banners. This tool is faster here and turns the results into a prioritised list of findings with fixes, which is the part a pentest report needs. In real work I would use both: Nmap for depth, this for a quick, readable first look.
 
+## Result: did it reach the goal?
+
+I tested every goal against Metasploitable 2. The evidence is in [`lab/ms2.md`](lab/ms2.md) and [`lab/nmap-ms2.nmap`](lab/nmap-ms2.nmap).
+
+| Goal | Evidence (Metasploitable 2) | Status |
+|---|---|---|
+| Find live hosts | a `/24` scan found 2 live hosts out of 254 addresses | ✅ |
+| Find open ports | 30 TCP ports, the same number as Nmap | ✅ |
+| Explain misconfigurations | 26 findings, each with "why is this risky" and "how to fix it" (bind shell, anonymous FTP, r-services...) | ✅ |
+| Find forgotten services | distcc, telnet, Tomcat default page; `--compare` flags ports that are new since the last scan | ✅ |
+| Known vulnerabilities | found the vsftpd 2.3.4 backdoor (CVE-2011-2523), but only as "possible": a version number is not proof | ✅ (limited) |
+| Find versions | 5 versions out of 30 services; Nmap finds almost all of them | ⚠️ partly |
+| Guess the OS | "Linux (Ubuntu)", correct | ✅ (a guess) |
+| No install, no admin rights | standard library only; 91 tests pass on Windows and Linux | ✅ |
+
+Where it falls short: version detection. It does not replace Nmap; I use it next to Nmap as a fast first look.
+
 ## Limitations
 
 - **No SYN scan, no real OS fingerprint.** These need raw packets and admin rights (Npcap on Windows). I chose plain TCP connections so it runs anywhere.
@@ -151,6 +180,16 @@ Same target, same day, both from Kali. Nmap: `nmap -sT -p- -sV -sC -T4` ([`lab/n
 - **CVE matching by name** can pick up CVEs of a product with the same name from another vendor, or CVEs for a feature that is not used (for example vsftpd 2.3.4 also matched CVE-2021-3618, a TLS issue). Read them as leads, not as results.
 - **UDP on Windows:** on my test machine Windows dropped UDP replies coming from the VirtualBox host-only network (Windows' own `nslookup` failed too), while Kali in WSL got them. If `--udp` finds nothing on Windows, try it from Linux.
 - No MongoDB no-password check (port 27017 is only flagged as a risky port), no SMBv1 and no brute-force checks. No exploits, on purpose.
+
+## What I learned
+
+- **A "no" is also an answer.** A closed port sends back a reset (RST). So even a machine with no open ports shows that it is there. This is how the scanner finds live hosts. Only silence (filtered) tells you nothing.
+- **Windows and Linux behave differently.** On Windows, a refused connection takes about 2 seconds, because Windows tries again. With a 1 second timeout, every closed port looked "filtered". I only found this because I ran the tests on both systems.
+- **Some services talk first, some wait.** FTP, SSH and MySQL say their name and version as soon as you connect. SMB and PostgreSQL wait for you to speak first, so a banner is not enough for them. Now I understand why Nmap sends special probes. ProFTPD waited 10 seconds before it said hello, because it tried a DNS lookup that never worked in my lab.
+- **A version number is not a vulnerability.** Linux distributions often fix a bug and keep the old version number. NVD can also match the wrong product by name. So a CVE list is a list of leads to check, not a result.
+- **UDP is hard.** There is no handshake, so no answer can mean "closed" or "lost". On my machine Windows even dropped the UDP replies from the lab, while Kali got them.
+- **A test that passes is not always right.** One of my FTP tests passed by accident: a second error hid the real one. Since then I first make a test fail, and only then make it pass.
+- **Permission comes first.** Scanning other people's networks can be a crime, so the tool refuses public addresses unless you say you have permission.
 
 ## License
 

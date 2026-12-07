@@ -8,6 +8,18 @@
 
 Nmap gibi araçların içeride nasıl çalıştığını öğrenmek ve sızma testinin keşif aşamasını pratik etmek için yaptım.
 
+## Amaç
+
+Bir sızma testi uzmanı yeni bir ağda işe başladığında ilk saat şu sorularla geçer:
+
+1. Ağda hangi makineler var?
+2. Hangi portlar açık, her birinin arkasında hangi servis çalışıyor?
+3. Hangi servisler yanlış yapılandırılmış (parolasız, anonim giriş, eski protokoller)?
+4. Unutulmuş ya da ağa hiç açık olmaması gereken ne var?
+5. Bulduğum sürümlerin bilinen açıkları var mı?
+
+Bu araç bu soruları tek komutla, şiddete göre sıralı ve her biri düzeltme önerili bir bulgu listesiyle cevaplıyor. Kurulum ve yönetici yetkisi gerekmiyor.
+
 ## Uyarı
 
 Bu aracı **yalnızca sahibi olduğunuz veya yazılı izin aldığınız sistemlerde kullanın.** Başkalarının ağını taramak suç olabilir. Özel olmayan (public) IP adresleri `--i-have-permission` eklenmeden reddedilir.
@@ -142,6 +154,23 @@ Aynı hedef, aynı gün, ikisi de Kali'den. Nmap: `nmap -sT -p- -sV -sC -T4` ([`
 
 **Özet:** Nmap çok daha fazla servis ve protokol tanıyor. Sürüm tespiti için büyük bir sorgu ve kalıp veritabanı kullanıyor; bu araç sadece banner okuyor. Bu araç burada daha hızlı ve sonuçları düzeltme önerileriyle sıralı bir bulgu listesine çeviriyor; sızma testi raporunun ihtiyaç duyduğu kısım bu. Gerçek işte ikisini birlikte kullanırdım: derinlik için Nmap, hızlı ve okunaklı ilk bakış için bu araç.
 
+## Sonuç: hedefe ulaştı mı?
+
+Her hedefi Metasploitable 2'de denedim. Kanıtlar [`lab/ms2.md`](lab/ms2.md) ve [`lab/nmap-ms2.nmap`](lab/nmap-ms2.nmap) içinde.
+
+| Hedef | Kanıt (Metasploitable 2) | Durum |
+|---|---|---|
+| Canlı makineleri bul | `/24` taraması 254 adresten 2 canlı makine buldu | ✅ |
+| Açık portları bul | 30 TCP port, Nmap ile aynı sayı | ✅ |
+| Yanlış yapılandırmaları açıkla | 26 bulgu, her birinde "neden riskli" ve "nasıl düzeltilir" var (bind shell, anonim FTP, r-servisleri...) | ✅ |
+| Unutulmuş servisleri bul | distcc, telnet, Tomcat varsayılan sayfası; `--compare` son taramadan beri yeni açılan portları işaretliyor | ✅ |
+| Bilinen açıklar | vsftpd 2.3.4 arka kapısını (CVE-2011-2523) buldu, ama sadece "olası" olarak: sürüm numarası kanıt değil | ✅ (sınırlı) |
+| Sürümleri bul | 30 servisten 5'inin sürümü; Nmap neredeyse hepsini buluyor | ⚠️ kısmen |
+| İşletim sistemini tahmin et | "Linux (Ubuntu)", doğru | ✅ (tahmin) |
+| Kurulum ve yönetici yetkisi yok | sadece standart kütüphane; 91 test Windows'ta ve Linux'ta geçiyor | ✅ |
+
+Eksik kaldığı yer: sürüm tespiti. Nmap'in yerini tutmuyor; onu Nmap'in yanında hızlı bir ilk bakış için kullanıyorum.
+
 ## Sınırlamalar
 
 - **SYN tarama ve gerçek OS parmak izi yok.** Bunlar ham paket ve yönetici yetkisi ister (Windows'ta Npcap). Her yerde çalışsın diye düz TCP bağlantısını seçtim.
@@ -151,6 +180,16 @@ Aynı hedef, aynı gün, ikisi de Kali'den. Nmap: `nmap -sT -p- -sV -sC -T4` ([`
 - **İsimle CVE eşleştirme** başka bir üreticinin aynı adlı ürününün CVE'lerini ya da kullanılmayan bir özelliğin CVE'lerini getirebilir (örneğin vsftpd 2.3.4, bir TLS sorunu olan CVE-2021-3618 ile de eşleşti). Bunları sonuç değil, ipucu olarak okuyun.
 - **Windows'ta UDP:** test makinemde Windows, VirtualBox host-only ağından gelen UDP cevaplarını düşürdü (Windows'un kendi `nslookup`'ı da başarısız oldu), WSL'deki Kali ise aldı. `--udp` Windows'ta bir şey bulmazsa Linux'tan deneyin.
 - MongoDB parolasız erişim kontrolü yok (27017 sadece riskli port olarak işaretlenir); SMBv1 ve parola deneme kontrolleri de yok. Exploit yok, bilerek.
+
+## Bu projede öğrendiklerim
+
+- **"Hayır" da bir cevaptır.** Kapalı bir port reset (RST) gönderir. Yani hiç açık portu olmayan bir makine bile orada olduğunu belli eder. Tarayıcı canlı makineleri böyle buluyor. Hiçbir şey söylemeyen tek durum sessizlik (filtered).
+- **Windows ve Linux farklı davranıyor.** Windows'ta reddedilen bir bağlantı yaklaşık 2 saniye sürüyor, çünkü Windows tekrar deniyor. 1 saniyelik timeout ile bütün kapalı portlar "filtered" görünüyordu. Bunu testleri iki sistemde de çalıştırdığım için fark ettim.
+- **Bazı servisler önce konuşur, bazıları bekler.** FTP, SSH ve MySQL bağlanır bağlanmaz adını ve sürümünü söylüyor. SMB ve PostgreSQL önce senin konuşmanı bekliyor, bu yüzden onlarda banner yetmiyor. Nmap'in neden özel sorgular gönderdiğini şimdi anlıyorum. ProFTPD selam vermeden önce 10 saniye bekledi, çünkü lab'ımda hiç çalışmayan bir DNS sorgusu deniyordu.
+- **Sürüm numarası açık demek değil.** Linux dağıtımları bir hatayı çoğu zaman eski sürüm numarasını koruyarak kapatıyor. NVD de isimden yanlış ürünü eşleştirebiliyor. Yani CVE listesi bir sonuç değil, kontrol edilecek ipuçları listesi.
+- **UDP zor.** El sıkışma yok, bu yüzden cevap gelmemesi "kapalı" da olabilir "kayboldu" da. Benim makinemde Windows lab'dan gelen UDP cevaplarını düşürdü bile, Kali ise aldı.
+- **Geçen test her zaman doğru değil.** FTP testlerimden biri tesadüfen geçiyordu: ikinci bir hata asıl hatayı saklıyordu. O günden beri önce testin kırmızı olduğunu görüyorum, sonra yeşil yapıyorum.
+- **Önce izin.** Başkalarının ağını taramak suç olabilir, bu yüzden araç izniniz olduğunu söylemedikçe public adresleri taramıyor.
 
 ## Lisans
 
