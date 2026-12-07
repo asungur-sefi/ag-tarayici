@@ -83,5 +83,6 @@ def discover(ips: list[str], timeout: float, threads: int) -> list[str]:
         alive = {ip for ip, up in zip(ips, pool.map(lambda ip: is_alive(ip, timeout), ips)) if up}
     # Our connect attempts made the OS send ARP requests; a host behind a firewall
     # that drops every port still answers ARP, so it shows up here.
-    alive |= parse_arp(_run(["arp", "-a"], 10)) & set(ips)
+    table = _run(["arp", "-a"], 10) or _run(["ip", "neigh"], 10)  # new Linux has no "arp" command
+    alive |= parse_arp(table) & set(ips)
     return sorted(alive, key=ipaddress.ip_address)

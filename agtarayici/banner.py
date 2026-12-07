@@ -30,6 +30,7 @@ RULES = [
     (r"Server: Apache\b", "http", "Apache httpd"),
     (r"Server: nginx(?:/([\d.]+))?", "http", "nginx"),
     (r"Server: Microsoft-IIS/([\d.]+)", "http", "Microsoft IIS"),
+    (r"trying to access MongoDB over HTTP", "mongodb", "MongoDB"),  # before "^HTTP/"
     (r"^HTTP/", "http", ""),
     (r"ESMTP Postfix", "smtp", "Postfix"),
     (r"^220[^\n]*SMTP", "smtp", ""),

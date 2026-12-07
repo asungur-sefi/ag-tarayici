@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 from .models import Port
 
 # shortcut: Windows retries a refused connect and answers after ~2 s, so a 1 s
-# timeout would turn closed ports into "filtered". Lower it with --timeout on Linux/Kali.
+# timeout would turn closed ports into "filtered". Linux answers at once, so 1 s is enough there.
 DEFAULT_TIMEOUT = 3.0 if sys.platform == "win32" else 1.0
 
 

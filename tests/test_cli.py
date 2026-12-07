@@ -36,6 +36,20 @@ class TestCli(unittest.TestCase):
             self.assertEqual(run(["127.0.0.1", "-p", "1", "--compare", bad]), 2)
             self.assertEqual(run(["127.0.0.1", "-p", "1", "--compare", os.path.join(d, "missing.json")]), 2)
 
+    def test_compare_wrong_shape(self):
+        with tempfile.TemporaryDirectory() as d:
+            for i, data in enumerate([[], {"hosts": [1]}, {"hosts": [{"ports": [{}]}]}, {"hosts": [{"ip": "x", "ports": [2]}]}]):
+                with self.subTest(data=data):
+                    path = os.path.join(d, f"old{i}.json")
+                    with open(path, "w") as f:
+                        json.dump(data, f)
+                    self.assertEqual(run(["127.0.0.1", "-p", "1", "--compare", path]), 2)
+
+    def test_bad_threads_or_timeout(self):
+        for args in (["--threads", "0"], ["--timeout", "0"], ["--timeout", "-1"]):
+            with self.subTest(args=args):
+                self.assertEqual(run(["127.0.0.1", "-p", "1"] + args), 2)
+
     def test_compare_new_port_finding(self):
         port = start_server(lambda c: c.sendall(b"220 (vsFTPd 2.3.4)\r\n"))
         with tempfile.TemporaryDirectory() as d:

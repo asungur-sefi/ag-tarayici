@@ -58,8 +58,25 @@ class TestCve(unittest.TestCase):
     def test_offline(self):
         def broken(params):
             raise urllib.error.URLError("no internet")
-        self.assertEqual(lookup("vsftpd", "2.3.4", self.cache, fetch=broken), [])
+        self.assertIsNone(lookup("vsftpd", "2.3.4", self.cache, fetch=broken))
         self.assertFalse(os.path.exists(self.cache))
+
+    def test_offline_stops_after_first_failure(self):
+        calls = []
+        def broken(params):
+            calls.append(params)
+            raise urllib.error.URLError("no internet")
+        host = Host("10.0.0.5", ports=[Port(21, product="vsftpd", version="2.3.4"),
+                                       Port(22, product="OpenSSH", version="4.7p1")])
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(cve_findings(host, self.cache, fetch=broken), [])
+        self.assertEqual(len(calls), 1)
+
+    def test_cache_not_writable(self):
+        path = os.path.join(os.path.dirname(self.cache), "no_such_dir", "cache.json")
+        with contextlib.redirect_stderr(io.StringIO()):
+            cves = lookup("vsftpd", "2.3.4", path, fetch=CountingFetch())
+        self.assertEqual(cves[0]["id"], "CVE-2011-2523")
 
     def test_bad_responses(self):
         def truncated(params):
@@ -70,7 +87,7 @@ class TestCve(unittest.TestCase):
                      {"cve": {"id": "CVE-1", "metrics": {"cvssMetricV31": [{}]}}}]}}
         for name, fetch in cases.items():
             with self.subTest(name), contextlib.redirect_stderr(io.StringIO()):
-                self.assertEqual(lookup("x", "1.0", self.cache, fetch=fetch), [])
+                self.assertIsNone(lookup("x", "1.0", self.cache, fetch=fetch))
 
     def test_findings(self):
         host = Host("10.0.0.5", ports=[Port(21, product="vsftpd", version="2.3.4"), Port(80, service="http")])

@@ -26,6 +26,7 @@ CPE_PRODUCTS = {
     "Postfix": "postfix:postfix", "Microsoft IIS": "microsoft:internet_information_services",
 }
 
+# shortcut: not thread-safe; cve_findings asks one port at a time. Add a lock if lookups go parallel.
 _last_request = 0.0
 
 
@@ -38,6 +39,7 @@ def build_query(product: str, version: str) -> dict[str, str]:
     ver = normalize_version(version)
     if product in CPE_PRODUCTS:
         # virtualMatchString also matches version ranges ("all versions before 7.7")
+        # shortcut: one page of 2000 CVEs, no paging; enough for any single version we have seen.
         return {"virtualMatchString": f"cpe:2.3:a:{CPE_PRODUCTS[product]}:{ver}", "resultsPerPage": "2000"}
     return {"keywordSearch": f"{product} {ver}", "resultsPerPage": "2000"}
 
@@ -78,8 +80,8 @@ def _load_cache(path: str) -> dict:
         return {}  # no cache yet, or a broken file: start fresh
 
 
-def lookup(product: str, version: str, cache_path: str = CACHE_PATH, fetch=None, now=time.time) -> list[dict]:
-    """CVEs for product+version, newest cache first. Network errors give [] and a warning."""
+def lookup(product: str, version: str, cache_path: str = CACHE_PATH, fetch=None, now=time.time) -> list[dict] | None:
+    """CVEs for product+version, newest cache first. Network errors give None and a warning."""
     key = f"{product}|{normalize_version(version)}"
     cache = _load_cache(cache_path)
     entry = cache.get(key)
@@ -88,12 +90,14 @@ def lookup(product: str, version: str, cache_path: str = CACHE_PATH, fetch=None,
     try:
         cves = parse_nvd((fetch or _fetch_nvd)(build_query(product, version)))
     except Exception as e:  # network errors, cut-off or strange answers: warn and go on without CVEs
-
         print(f"[!] CVE lookup failed for {product} {version}: {e}", file=sys.stderr)
-        return []
+        return None
     cache[key] = {"time": now(), "cves": cves}
-    with open(cache_path, "w", encoding="utf-8") as f:
-        json.dump(cache, f)
+    try:
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(cache, f)
+    except OSError as e:  # the scan result matters more than the cache
+        print(f"[!] cannot write CVE cache {cache_path}: {e}", file=sys.stderr)
     return cves
 
 
@@ -113,6 +117,8 @@ def cve_findings(host: Host, cache_path: str = CACHE_PATH, fetch=None) -> list[F
         if not (port.product and normalize_version(port.version)):
             continue
         cves = lookup(port.product, port.version, cache_path, fetch)
+        if cves is None:  # NVD unreachable: do not wait 30 s more for every other port
+            break
         if not cves:
             continue
         top = cves[:5]

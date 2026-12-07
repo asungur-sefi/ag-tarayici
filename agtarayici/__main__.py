@@ -60,6 +60,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.all_ports and args.ports:
         print("error: use -p or --all-ports, not both", file=sys.stderr)
         return 2
+    if args.threads < 1 or args.timeout <= 0:
+        print("error: --threads must be 1 or more and --timeout more than 0", file=sys.stderr)
+        return 2
+    if sys.platform == "win32" and args.timeout < 2.5:
+        print("[!] on Windows a timeout under ~2.5 s can show closed ports as filtered", file=sys.stderr)
     try:
         ips = parse_targets(args.target)
         ports = parse_ports(args.ports) if args.ports else TOP_PORTS
@@ -80,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with open(args.compare, encoding="utf-8") as f:
                 old_scan = json.load(f)
-        except (OSError, ValueError) as e:
+            compare(old_scan, [])  # check its shape now, not after the scan
+        except (OSError, ValueError, AttributeError, KeyError, TypeError) as e:
             print(f"error: cannot read {args.compare}: {e}", file=sys.stderr)
             return 2
 

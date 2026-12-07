@@ -1,5 +1,7 @@
 import unittest
+from unittest import mock
 
+from agtarayici import discovery
 from agtarayici.discovery import guess_os, is_alive, parse_arp, parse_ttl
 from agtarayici.portscan import DEFAULT_TIMEOUT
 
@@ -31,6 +33,12 @@ class TestDiscovery(unittest.TestCase):
 
     def test_is_alive_localhost(self):
         self.assertTrue(is_alive("127.0.0.1", DEFAULT_TIMEOUT))
+
+    def test_arp_falls_back_to_ip_neigh(self):
+        # Kali/Ubuntu without net-tools have no "arp" command, only "ip neigh"
+        outputs = {"arp": "", "ip": "192.168.56.101 dev eth0 lladdr 08:00:27:aa:bb:cc REACHABLE"}
+        with mock.patch.object(discovery, "is_alive", return_value=False),              mock.patch.object(discovery, "_run", side_effect=lambda cmd, t: outputs[cmd[0]]):
+            self.assertEqual(discovery.discover(["192.168.56.101", "192.168.56.102"], 0.1, 2), ["192.168.56.101"])
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ CASES = [
     ("J\x00\x00\x00\n5.0.51a-3ubuntu5\x00", 3306, ("mysql", "MySQL", "5.0.51a")),
     ("+PONG", 6379, ("redis", "Redis", "")),
     (":irc.Metasploitable.LAN NOTICE AUTH :*** Looking up your hostname...", 6697, ("irc", "", "")),
+    ("HTTP/1.0 200 OK\r\nContent-Length: 84\r\n\r\nIt looks like you are trying to access MongoDB over HTTP on the native driver port.",
+     27017, ("mongodb", "MongoDB", "")),
     ("", 6379, ("redis", "", "")),
     ("", 54321, ("", "", "")),
 ]
