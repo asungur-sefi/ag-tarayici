@@ -5,7 +5,9 @@ import ftplib
 import http.client
 import socket
 import ssl
+import warnings
 
+from .banner import HTTP_PORTS, TLS_PORTS
 from .models import Finding, Host, Port
 
 
@@ -122,8 +124,125 @@ def check_elastic_noauth(ip: str, port: Port, timeout: float) -> Finding | None:
                    "Turn on security (xpack.security.enabled: true) and block port 9200 from the network.")
 
 
+DEFAULT_PAGES = ["It works!", "Apache2 Ubuntu Default Page", "Welcome to nginx!",
+                 "IIS Windows Server", "Internet Information Services"]
+SECURITY_HEADERS = ["x-frame-options", "content-security-policy", "x-content-type-options"]
+
+
+def _is_tls(port: Port) -> bool:
+    return port.number in TLS_PORTS or port.service == "https"
+
+
+def _web_page(ip: str, port: Port, timeout: float) -> tuple[int, dict[str, str], str] | None:
+    """GET / if this port is a web site (APIs like Docker and Elasticsearch have their own checks)."""
+    if port.number in (2375, 9200):
+        return None
+    if port.service not in ("http", "https") and port.number not in HTTP_PORTS:
+        return None
+    return http_get(ip, port.number, "/", timeout, tls=_is_tls(port))
+
+
+def check_http_dirlist(ip: str, port: Port, timeout: float) -> Finding | None:
+    page = _web_page(ip, port, timeout)
+    if not page or "Index of /" not in page[2]:
+        return None
+    return Finding(ip, port.number, "http-dirlist", "Medium", "Web server lists directory contents",
+                   "Anyone can see every file in the folder, including backups and config files.",
+                   "Turn off directory listing (Apache: Options -Indexes, nginx: autoindex off).")
+
+
+def check_http_default(ip: str, port: Port, timeout: float) -> Finding | None:
+    page = _web_page(ip, port, timeout)
+    if not page:
+        return None
+    match = next((text for text in DEFAULT_PAGES if text in page[2]), None)
+    if not match:
+        return None
+    return Finding(ip, port.number, "http-default", "Low", f"Default web page is shown ('{match}')",
+                   "The server was installed and never set up. Forgotten servers are rarely patched.",
+                   "Remove the default page, or turn off the web server if nobody uses it.")
+
+
+def check_http_headers(ip: str, port: Port, timeout: float) -> Finding | None:
+    page = _web_page(ip, port, timeout)
+    if not page:
+        return None
+    wanted = SECURITY_HEADERS + (["strict-transport-security"] if _is_tls(port) else [])
+    missing = [h for h in wanted if h not in page[1]]
+    if not missing:
+        return None
+    return Finding(ip, port.number, "http-headers", "Low", "Security headers are missing",
+                   "Missing: " + ", ".join(missing) + ". These headers help browsers stop clickjacking and some XSS attacks.",
+                   "Add the missing headers in the web server or application settings.")
+
+
+def classify_cert_error(message: str) -> str | None:
+    message = message.lower()
+    if "expired" in message:
+        return "expired"
+    if "self-signed" in message or "self signed" in message:
+        return "self-signed"
+    if "unable to get local issuer" in message:
+        return "untrusted"
+    return None
+
+
+def check_tls_cert(ip: str, port: Port, timeout: float) -> Finding | None:
+    if not _is_tls(port):
+        return None
+    ctx = ssl.create_default_context()  # checks the certificate against the system's trusted CAs
+    ctx.check_hostname = False  # we connect by IP, so the name never matches
+    try:
+        with socket.create_connection((ip, port.number), timeout=timeout) as raw, ctx.wrap_socket(raw):
+            return None
+    except ssl.SSLCertVerificationError as e:
+        reason = classify_cert_error(e.verify_message or "")
+    except OSError:
+        return None
+    if not reason:
+        return None
+    return Finding(ip, port.number, "tls-cert", "Medium", f"TLS certificate is {reason}",
+                   "Browsers show a warning, and users learn to click through it. This makes man-in-the-middle attacks easy.",
+                   "Use a valid certificate from a trusted CA (for example Let's Encrypt) and renew it on time.")
+
+
+def check_tls_old(ip: str, port: Port, timeout: float) -> Finding | None:
+    if not _is_tls(port):
+        return None
+    try:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+        with warnings.catch_warnings():  # Python warns that TLS 1.0/1.1 are old; that is the point
+            warnings.simplefilter("ignore", DeprecationWarning)
+            ctx.minimum_version = ssl.TLSVersion.TLSv1
+            ctx.maximum_version = ssl.TLSVersion.TLSv1_1
+        ctx.set_ciphers("DEFAULT:@SECLEVEL=0")
+    except (ValueError, ssl.SSLError):
+        return _tls_old_untested(ip, port)
+    try:
+        with socket.create_connection((ip, port.number), timeout=timeout) as raw, ctx.wrap_socket(raw):
+            pass
+    except ssl.SSLError as e:
+        if e.reason in ("NO_PROTOCOLS_AVAILABLE", "UNSUPPORTED_PROTOCOL") and "ALERT" not in str(e):
+            return _tls_old_untested(ip, port)  # our OpenSSL refused to try; do not report "safe"
+        return None  # the server said no: good
+    except OSError:
+        return None
+    return Finding(ip, port.number, "tls-old", "Medium", "Server accepts old TLS (1.0 or 1.1)",
+                   "TLS 1.0 and 1.1 have known weaknesses and are turned off in modern browsers.",
+                   "Allow only TLS 1.2 and TLS 1.3 in the server settings.")
+
+
+def _tls_old_untested(ip: str, port: Port) -> Finding:
+    return Finding(ip, port.number, "tls-old", "Info", "Old TLS check could not run on this computer",
+                   "The local OpenSSL does not support TLS 1.0/1.1, so this port was not tested.",
+                   "Test with another tool, for example: nmap --script ssl-enum-ciphers -p PORT HOST")
+
+
 CHECKS = [check_telnet, check_risky_port, check_version_disclosure,
-          check_ftp_anon, check_redis_noauth, check_docker_api, check_elastic_noauth]
+          check_ftp_anon, check_redis_noauth, check_docker_api, check_elastic_noauth,
+          check_http_dirlist, check_http_default, check_http_headers, check_tls_cert, check_tls_old]
 
 
 def run_checks(host: Host, timeout: float) -> list[Finding]:
