@@ -2,7 +2,7 @@ import json
 import unittest
 
 from agtarayici.models import Finding, Host, Port
-from agtarayici.report import format_table, sort_findings, to_json, to_markdown
+from agtarayici.report import compare, format_table, sort_findings, to_json, to_markdown
 
 
 def finding(severity, ip="10.0.0.1", port=21):
@@ -29,6 +29,25 @@ class TestReport(unittest.TestCase):
         table = format_table(HOSTS)
         self.assertIn("PORT", table)
         self.assertIn("vsftpd", table)
+
+    def test_compare(self):
+        old = {"hosts": [{"ip": "10.0.0.1", "ports": [
+            {"number": 22, "protocol": "tcp", "state": "open"}, {"number": 80, "protocol": "tcp", "state": "open"}]}]}
+        now = [Host("10.0.0.1", ports=[Port(22), Port(8080)])]
+        new, closed = compare(old, now)
+        self.assertEqual(new, [("10.0.0.1", 8080, "tcp")])
+        self.assertEqual(closed, [("10.0.0.1", 80, "tcp")])
+
+    def test_compare_new_host(self):
+        new, closed = compare({"hosts": []}, [Host("10.0.0.9", ports=[Port(23)])])
+        self.assertEqual((new, closed), ([("10.0.0.9", 23, "tcp")], []))
+
+    def test_markdown_changes(self):
+        md = to_markdown(HOSTS, [], changes=([("10.0.0.1", 8080, "tcp")], [("10.0.0.1", 80, "tcp")]))
+        self.assertIn("## Changes since last scan", md)
+        self.assertIn("New: 10.0.0.1:8080/tcp", md)
+        self.assertIn("Closed: 10.0.0.1:80/tcp", md)
+        self.assertNotIn("## Changes", to_markdown(HOSTS, []))
 
     def test_json(self):
         data = json.loads(to_json(HOSTS, [finding("Low")]))

@@ -27,7 +27,27 @@ def summary_line(findings: list[Finding]) -> str:
     return "Findings: " + ", ".join(counts)
 
 
-def to_markdown(hosts: list[Host], findings: list[Finding]) -> str:
+Change = tuple[str, int, str]  # (ip, port, protocol)
+
+
+def compare(old_json: dict, hosts: list[Host]) -> tuple[list[Change], list[Change]]:
+    """(new open ports, ports that were open before and are not now)."""
+    # shortcut: a port outside this scan's -p range counts as closed; use the same options for both scans.
+    before = {(h["ip"], p["number"], p.get("protocol", "tcp"))
+              for h in old_json.get("hosts", []) for p in h.get("ports", []) if p.get("state", "open") == "open"}
+    now = {(h.ip, p.number, p.protocol) for h in hosts for p in h.ports if p.state == "open"}
+    return sorted(now - before), sorted(before - now)
+
+
+def new_port_findings(new: list[Change]) -> list[Finding]:
+    return [Finding(ip, port, "new-port", "Medium", f"Port {port}/{proto} opened since last scan",
+                    "This port was not open in the previous scan. New services are often test setups or forgotten changes.",
+                    "Find out who opened it and why. Close it if nobody needs it.")
+            for ip, port, proto in new]
+
+
+def to_markdown(hosts: list[Host], findings: list[Finding],
+                changes: tuple[list[Change], list[Change]] | None = None) -> str:
     open_ports = sum(len(h.ports) for h in hosts)
     lines = [
         "# Scan Report", "",
@@ -42,6 +62,12 @@ def to_markdown(hosts: list[Host], findings: list[Finding]) -> str:
         lines += ["No findings.", ""]
     for f in sort_findings(findings):
         lines += [f"### [{f.severity}] {f.title} — {f.ip}:{f.port}", "", f.detail, "", f"**Fix:** {f.fix}", ""]
+    if changes is not None:
+        new, closed = changes
+        lines += ["## Changes since last scan", ""]
+        lines += [f"- New: {ip}:{port}/{proto}" for ip, port, proto in new]
+        lines += [f"- Closed: {ip}:{port}/{proto}" for ip, port, proto in closed]
+        lines += ["- No changes." if not new and not closed else "", ""]
     lines += ["## Hosts", ""]
     for h in hosts:
         lines += [f"### {h.ip}", "", f"- OS guess: {h.os_guess}",
@@ -62,9 +88,10 @@ def to_json(hosts: list[Host], findings: list[Finding]) -> str:
     }, indent=2)
 
 
-def write_reports(hosts: list[Host], findings: list[Finding], prefix: str) -> list[str]:
+def write_reports(hosts: list[Host], findings: list[Finding], prefix: str,
+                  changes: tuple[list[Change], list[Change]] | None = None) -> list[str]:
     paths = []
-    for ext, text in ((".md", to_markdown(hosts, findings)), (".json", to_json(hosts, findings))):
+    for ext, text in ((".md", to_markdown(hosts, findings, changes)), (".json", to_json(hosts, findings))):
         with open(prefix + ext, "w", encoding="utf-8") as f:
             f.write(text)
         paths.append(prefix + ext)

@@ -1,4 +1,5 @@
 import argparse
+import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -8,7 +9,7 @@ from .models import Host
 from .portscan import DEFAULT_TIMEOUT, scan_ports
 from .checks import run_checks
 from .cve import cve_findings
-from .report import format_table, sort_findings, summary_line, write_reports
+from .report import compare, format_table, new_port_findings, sort_findings, summary_line, write_reports
 from .udp import scan_udp
 from .targets import TOP_PORTS, needs_permission, parse_ports, parse_targets
 
@@ -26,6 +27,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--all-ports", action="store_true", help="scan all ports 1-65535")
     p.add_argument("--udp", action="store_true", help="also check SNMP (161) and DNS (53) over UDP")
     p.add_argument("--cve", action="store_true", help="look up possible CVEs for found versions (NVD, needs internet)")
+    p.add_argument("--compare", metavar="FILE", help="compare with an older report .json and flag new ports")
     p.add_argument("--threads", type=int, default=100, help="parallel connections (default 100)")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                    help=f"connect timeout in seconds (default {DEFAULT_TIMEOUT})")
@@ -68,6 +70,14 @@ def main(argv: list[str] | None = None) -> int:
     if needs_permission(ips) and not args.i_have_permission:
         print(PERMISSION_WARNING, file=sys.stderr)
         return 2
+    old_scan = None
+    if args.compare:  # read it before scanning, so a bad file fails fast
+        try:
+            with open(args.compare, encoding="utf-8") as f:
+                old_scan = json.load(f)
+        except (OSError, ValueError) as e:
+            print(f"error: cannot read {args.compare}: {e}", file=sys.stderr)
+            return 2
 
     live = ips
     if len(ips) > 1:  # one target: the user says it is up, so skip discovery
@@ -87,13 +97,18 @@ def main(argv: list[str] | None = None) -> int:
             findings += udp_findings
         hosts.append(host)
 
+    changes = None
+    if old_scan is not None:
+        changes = compare(old_scan, hosts)
+        findings += new_port_findings(changes[0])
+
     print(format_table(hosts))
     print()
     print(summary_line(findings))
     for f in sort_findings(findings):
         print(f"[{f.severity}] {f.ip}:{f.port} {f.title}")
     print()
-    for path in write_reports(hosts, findings, args.output):
+    for path in write_reports(hosts, findings, args.output, changes):
         print(f"[+] report saved: {path}")
     return 0
 

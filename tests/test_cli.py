@@ -25,6 +25,25 @@ class TestCli(unittest.TestCase):
     def test_bad_ports(self):
         self.assertEqual(run(["127.0.0.1", "-p", "0"]), 2)
 
+    def test_compare_bad_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "old.json")
+            with open(bad, "w") as f:
+                f.write("not json")
+            self.assertEqual(run(["127.0.0.1", "-p", "1", "--compare", bad]), 2)
+            self.assertEqual(run(["127.0.0.1", "-p", "1", "--compare", os.path.join(d, "missing.json")]), 2)
+
+    def test_compare_new_port_finding(self):
+        port = start_server(lambda c: c.sendall(b"220 (vsFTPd 2.3.4)\r\n"))
+        with tempfile.TemporaryDirectory() as d:
+            old, out = os.path.join(d, "old.json"), os.path.join(d, "r")
+            with open(old, "w") as f:
+                json.dump({"hosts": [{"ip": "127.0.0.1", "ports": []}]}, f)
+            self.assertEqual(run(["127.0.0.1", "-p", str(port), "--compare", old, "-o", out]), 0)
+            with open(out + ".json", encoding="utf-8") as f:
+                ids = {f["check_id"] for f in json.load(f)["findings"]}
+            self.assertIn("new-port", ids)
+
     def test_all_ports_and_ports_conflict(self):
         self.assertEqual(run(["127.0.0.1", "--all-ports", "-p", "80"]), 2)
 
