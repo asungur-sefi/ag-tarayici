@@ -30,6 +30,11 @@ class TestReport(unittest.TestCase):
         self.assertIn("PORT", table)
         self.assertIn("vsftpd", table)
 
+    def test_table_host_without_open_ports(self):
+        table = format_table(HOSTS + [Host("10.0.0.2", closed=111)])
+        self.assertTrue(table.endswith("10.0.0.2  no open ports (111 closed, 0 filtered)"))
+        self.assertNotIn("no open ports", format_table(HOSTS))
+
     def test_compare(self):
         old = {"hosts": [{"ip": "10.0.0.1", "ports": [
             {"number": 22, "protocol": "tcp", "state": "open"}, {"number": 80, "protocol": "tcp", "state": "open"}]}]}

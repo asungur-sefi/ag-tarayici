@@ -15,7 +15,10 @@ def format_table(hosts: list[Host]) -> str:
         for h in hosts for p in h.ports
     ]
     widths = [max(len(row[i]) for row in rows) for i in range(len(COLUMNS))]
-    return "\n".join("  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip() for row in rows)
+    lines = ["  ".join(cell.ljust(w) for cell, w in zip(row, widths)).rstrip() for row in rows]
+    # a live host with nothing open would otherwise vanish from the table
+    lines += [f"{h.ip}  no open ports ({h.closed} closed, {h.filtered} filtered)" for h in hosts if not h.ports]
+    return "\n".join(lines)
 
 
 def sort_findings(findings: list[Finding]) -> list[Finding]:
