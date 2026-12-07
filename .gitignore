@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+rapor.md
+rapor.json
+.venv/
+.superpowers/
