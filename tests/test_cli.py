@@ -37,6 +37,20 @@ class TestCli(unittest.TestCase):
                 host = json.load(f)["hosts"][0]
             self.assertEqual(host["os_guess"], "Linux (Ubuntu)")
 
+    def test_findings_in_report(self):
+        def redis(conn):  # answers +PONG to anything, like an open Redis answers PING
+            while conn.recv(1024):
+                conn.sendall(b"+PONG\r\n")
+        port = start_server(redis)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "r")
+            self.assertEqual(run(["127.0.0.1", "-p", str(port), "--timeout", "1", "-o", out]), 0)
+            with open(out + ".json", encoding="utf-8") as f:
+                ids = {f["check_id"] for f in json.load(f)["findings"]}
+            self.assertIn("redis-noauth", ids)
+            with open(out + ".md", encoding="utf-8") as f:
+                self.assertIn("[Critical]", f.read())
+
     def test_end_to_end(self):
         port = start_server(lambda c: c.sendall(b"220 (vsFTPd 2.3.4)\r\n"))
         with tempfile.TemporaryDirectory() as d:

@@ -6,7 +6,9 @@ from .banner import grab_banner, parse_banner
 from .discovery import discover, guess_os, ping_ttl
 from .models import Host
 from .portscan import DEFAULT_TIMEOUT, scan_ports
-from .report import format_table, write_reports
+from .checks import run_checks
+from .report import format_table, sort_findings, summary_line, write_reports
+from .udp import scan_udp
 from .targets import TOP_PORTS, needs_permission, parse_ports, parse_targets
 
 PERMISSION_WARNING = (
@@ -21,6 +23,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("target", help="IP or CIDR, e.g. 192.168.56.101 or 192.168.56.0/24")
     p.add_argument("-p", "--ports", help="ports, e.g. 22,80,8000-8100 (default: top ~110)")
     p.add_argument("--all-ports", action="store_true", help="scan all ports 1-65535")
+    p.add_argument("--udp", action="store_true", help="also check SNMP (161) and DNS (53) over UDP")
     p.add_argument("--threads", type=int, default=100, help="parallel connections (default 100)")
     p.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                    help=f"connect timeout in seconds (default {DEFAULT_TIMEOUT})")
@@ -70,10 +73,22 @@ def main(argv: list[str] | None = None) -> int:
         live = discover(ips, args.timeout, args.threads)
         print(f"[*] {len(live)}/{len(ips)} hosts alive", file=sys.stderr)
     # shortcut: hosts are scanned one after another; scan hosts in parallel too if big networks feel slow.
-    hosts = [scan_host(ip, ports, args.timeout, args.threads) for ip in live]
-    findings = []
+    hosts, findings = [], []
+    for ip in live:
+        host = scan_host(ip, ports, args.timeout, args.threads)
+        findings += run_checks(host, args.timeout)
+        if args.udp:
+            udp_ports, udp_findings = scan_udp(ip, args.timeout)
+            host.ports += udp_ports
+            findings += udp_findings
+        hosts.append(host)
 
     print(format_table(hosts))
+    print()
+    print(summary_line(findings))
+    for f in sort_findings(findings):
+        print(f"[{f.severity}] {f.ip}:{f.port} {f.title}")
+    print()
     for path in write_reports(hosts, findings, args.output):
         print(f"[+] report saved: {path}")
     return 0
