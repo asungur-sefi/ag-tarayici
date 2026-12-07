@@ -1,0 +1,529 @@
+{
+  "version": "0.1.0",
+  "scanned_at": "2026-12-07T19:23:49",
+  "hosts": [
+    {
+      "ip": "192.168.56.101",
+      "os_guess": "Linux (Ubuntu)",
+      "ports": [
+        {
+          "number": 21,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "ftp",
+          "product": "vsftpd",
+          "version": "2.3.4",
+          "banner": "220 (vsFTPd 2.3.4)\r\n"
+        },
+        {
+          "number": 22,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "ssh",
+          "product": "OpenSSH",
+          "version": "4.7p1",
+          "banner": "SSH-2.0-OpenSSH_4.7p1 Debian-8ubuntu1\n"
+        },
+        {
+          "number": 23,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "telnet",
+          "product": "",
+          "version": "",
+          "banner": "\u00ff\u00fd\u00ff\u00fd \u00ff\u00fd#\u00ff\u00fd'"
+        },
+        {
+          "number": 25,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "smtp",
+          "product": "Postfix",
+          "version": "",
+          "banner": "220 metasploitable.localdomain ESMTP Postfix (Ubuntu)\r\n"
+        },
+        {
+          "number": 53,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "dns",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 80,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "http",
+          "product": "Apache httpd",
+          "version": "2.2.8",
+          "banner": "HTTP/1.1 200 OK\r\nDate: Mon, 07 Dec 2026 16:23:12 GMT\r\nServer: Apache/2.2.8 (Ubuntu) DAV/2\r\nX-Powered-By: PHP/5.2.4-2ubuntu5.10\r\nConnection: close\r\nContent-Type: text/html\r\n\r\n"
+        },
+        {
+          "number": 111,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "rpcbind",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 139,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "smb",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 445,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "smb",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 512,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "rexec",
+          "product": "",
+          "version": "",
+          "banner": "Where are you?\n"
+        },
+        {
+          "number": 513,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "rlogin",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 514,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "rsh",
+          "product": "",
+          "version": "",
+          "banner": "getnameinfo: Temporary failure in name resolution\n"
+        },
+        {
+          "number": 1099,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "java-rmi",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 1524,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "bindshell",
+          "product": "",
+          "version": "",
+          "banner": "root@metasploitable:/# "
+        },
+        {
+          "number": 2049,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "nfs",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 2121,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "ftp",
+          "product": "ProFTPD",
+          "version": "1.3.1",
+          "banner": "220 ProFTPD 1.3.1 Server (Debian) [::ffff:192.168.56.101]\r\n"
+        },
+        {
+          "number": 3306,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "mysql",
+          "product": "MySQL",
+          "version": "5.0.51a",
+          "banner": ">\n5.0.51a-3ubuntu5oJb2nWIF,\u00aacB_6/*%ySqap"
+        },
+        {
+          "number": 3632,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "distccd",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 5432,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "postgresql",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 5900,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "vnc",
+          "product": "",
+          "version": "",
+          "banner": "RFB 003.003\n"
+        },
+        {
+          "number": 6000,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "x11",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 6667,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "irc",
+          "product": "",
+          "version": "",
+          "banner": "ERROR :Closing Link: [192.168.56.1] (Too many unknown connections from your IP)\r\n"
+        },
+        {
+          "number": 6697,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "irc",
+          "product": "",
+          "version": "",
+          "banner": ":irc.Metasploitable.LAN NOTICE AUTH :*** Looking up your hostname...\r\n:irc.Metasploitable.LAN NOTICE AUTH :*** Couldn't resolve your hostname; using your IP address instead\r\n"
+        },
+        {
+          "number": 8009,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "ajp13",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 8180,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "http",
+          "product": "Apache httpd",
+          "version": "",
+          "banner": "HTTP/1.1 200 OK\r\nServer: Apache-Coyote/1.1\r\nContent-Type: text/html;charset=ISO-8859-1\r\nDate: Mon, 07 Dec 2026 16:23:12 GMT\r\nConnection: close\r\n\r\n"
+        },
+        {
+          "number": 8787,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "",
+          "product": "",
+          "version": "",
+          "banner": "F\u00a1o:DRb::DRbConnError:bt[\"//usr/lib/ruby/1.8/drb/drb.rb:573:in `load'\"7/usr/lib/ruby/1.8/drb/drb.rb:612:in `recv_request'\"7/usr/lib/ruby/1.8/drb/drb.rb:911:in `recv_request'\"</usr/lib/ruby/1.8/drb/drb.rb:1530:in `init_with_client'\"9/usr/lib/ruby/1.8/drb/drb.rb:1542:in `setup_message'\"3/usr/lib/ruby/1.8/drb/drb.rb:1494:in `perform'\"5/usr/lib/ruby/1.8/drb/drb.rb:1589:in `main_loop'\"0/usr/lib/ruby/1.8/drb/drb.rb:1585:in `loop'\"5/usr/lib/ruby/1.8/drb/drb.rb:1585:in `main_loop'\"1/usr/lib/ruby/1.8/drb/drb.rb:1581"
+        },
+        {
+          "number": 43626,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 47135,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 47300,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 50150,
+          "protocol": "tcp",
+          "state": "open",
+          "service": "",
+          "product": "",
+          "version": "",
+          "banner": ""
+        },
+        {
+          "number": 53,
+          "protocol": "udp",
+          "state": "open",
+          "service": "dns",
+          "product": "",
+          "version": "",
+          "banner": ""
+        }
+      ],
+      "closed": 65505,
+      "filtered": 0
+    }
+  ],
+  "findings": [
+    {
+      "ip": "192.168.56.101",
+      "port": 21,
+      "check_id": "cve-possible",
+      "severity": "Critical",
+      "title": "Possible known vulnerabilities in vsftpd 2.3.4",
+      "detail": "NVD lists these CVEs for this version:\n- CVE-2011-2523 (CVSS 9.8): vsftpd 2.3.4 downloaded between 20110630 and 20110703 contains a backdoor which opens a shell on port 6200/tcp.\n- CVE-2021-3618 (CVSS 7.4): ALPACA is an application layer protocol content confusion attack, exploiting TLS servers implementing different protocols but using compatible certificates, such as multi-domain or wildcard certificat\n- CVE-2015-1419 (CVSS 5.0): Unspecified vulnerability in vsftpd 3.0.2 and earlier allows remote attackers to bypass access restrictions via unknown vectors, related to deny_file parsing.\n\nVersion numbers can hide backported fixes. Check the vendor's notes before you report them.",
+      "fix": "Update vsftpd to the latest version, or confirm that your vendor has patched these CVEs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 22,
+      "check_id": "cve-possible",
+      "severity": "Critical",
+      "title": "Possible known vulnerabilities in OpenSSH 4.7p1",
+      "detail": "NVD lists these CVEs for this version:\n- CVE-2010-4478 (CVSS 9.8): OpenSSH 5.6 and earlier, when J-PAKE is enabled, does not properly validate the public parameters in the J-PAKE protocol, which allows remote attackers to bypass the need for knowledge of the shared s\n- CVE-2016-1908 (CVSS 9.8): The client in OpenSSH before 7.2 mishandles failed cookie generation for untrusted X11 forwarding and relies on the local X11 server for access-control decisions, which allows remote X11 clients to tr\n- CVE-2023-38408 (CVSS 9.8): The PKCS#11 feature in ssh-agent in OpenSSH before 9.3p2 has an insufficiently trustworthy search path, leading to remote code execution if an agent is forwarded to an attacker-controlled system. (Cod\n- CVE-2015-5600 (CVSS 8.1): The kbdint_next_device function in auth2-chall.c in sshd in OpenSSH through 6.9 does not properly restrict the processing of keyboard-interactive devices within a single connection, which makes it eas\n- CVE-2026-123158 (CVSS 8.1): sshd in OpenSSH before 10.6p2 on Linux, when musl libc is used without PAM, lacks a workaround for a password authentication bypass (related to misinterpretation of whether a string is intended to be \n- ... and 57 more\n\nVersion numbers can hide backported fixes. Check the vendor's notes before you report them.",
+      "fix": "Update OpenSSH to the latest version, or confirm that your vendor has patched these CVEs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 80,
+      "check_id": "cve-possible",
+      "severity": "Critical",
+      "title": "Possible known vulnerabilities in Apache httpd 2.2.8",
+      "detail": "NVD lists these CVEs for this version:\n- CVE-2010-0425 (CVSS 10.0): modules/arch/win32/mod_isapi.c in mod_isapi in the Apache HTTP Server 2.0.37 through 2.0.63, 2.2.0 through 2.2.14, and 2.3.x before 2.3.7, when running on Windows, does not ensure that request process\n- CVE-2009-3555 (CVSS 9.8): The TLS protocol, and the SSL protocol 3.0 and possibly earlier, as used in Microsoft Internet Information Services (IIS) 7.0, mod_ssl in the Apache HTTP Server 2.2.14 and earlier, OpenSSL before 0.9.\n- CVE-2017-3167 (CVSS 9.8): In Apache httpd 2.2.x before 2.2.33 and 2.4.x before 2.4.26, use of the ap_get_basic_auth_pw() by third-party modules outside of the authentication phase may lead to authentication requirements being \n- CVE-2017-7679 (CVSS 9.8): In Apache httpd 2.2.x before 2.2.33 and 2.4.x before 2.4.26, mod_mime can read one byte past the end of a buffer when sending a malicious Content-Type response header.\n- CVE-2021-39275 (CVSS 9.8): ap_escape_quotes() may write beyond the end of a buffer when given malicious input. No included modules pass untrusted data to these functions, but third-party / external modules may. This issue affec\n- ... and 86 more\n\nVersion numbers can hide backported fixes. Check the vendor's notes before you report them.",
+      "fix": "Update Apache httpd to the latest version, or confirm that your vendor has patched these CVEs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 1524,
+      "check_id": "open-shell",
+      "severity": "Critical",
+      "title": "Shell prompt without login",
+      "detail": "The service shows a command prompt ('root@metasploitable:/#') before any password. Anyone who connects can run commands (a backdoor or bind shell).",
+      "fix": "Find and stop the process on this port. Treat the host as compromised and investigate."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 2121,
+      "check_id": "cve-possible",
+      "severity": "Critical",
+      "title": "Possible known vulnerabilities in ProFTPD 1.3.1",
+      "detail": "NVD lists these CVEs for this version:\n- CVE-2019-12815 (CVSS 9.8): An arbitrary file copy vulnerability in mod_copy in ProFTPD up to 1.3.5b allows for remote code execution and information disclosure without authentication, a related issue to CVE-2015-3306.\n- CVE-2011-4130 (CVSS 9.0): Use-after-free vulnerability in the Response API in ProFTPD before 1.3.3g allows remote authenticated users to execute arbitrary code via vectors involving an error that occurs after an FTP data trans\n- CVE-2026-63090 (CVSS 8.8): ProFTPD before 1.3.9c and 1.3.10rc3 contains a heap-based buffer overflow vulnerability in the mod_sftp module that allows authenticated low-privilege attackers to achieve arbitrary code execution by \n- CVE-2026-42167 (CVSS 8.1): mod_sql in ProFTPD before 1.3.9a allows remote attackers to execute arbitrary code via a username, in scenarios where there is logging of USER requests with an expansion such as %U, and the SQL backen\n- CVE-2026-35025 (CVSS 8.1): ProFTPD through 1.3.9b and 1.3.10rc2 contains an access control bypass vulnerability that allows authenticated FTP users to circumvent Directory ACL restrictions by prefixing paths with /proc/self/roo\n- ... and 20 more\n\nVersion numbers can hide backported fixes. Check the vendor's notes before you report them.",
+      "fix": "Update ProFTPD to the latest version, or confirm that your vendor has patched these CVEs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 21,
+      "check_id": "ftp-anon",
+      "severity": "High",
+      "title": "FTP allows anonymous login",
+      "detail": "Anyone can log in as 'anonymous' without a password. They may read or upload files.",
+      "fix": "Turn off anonymous login (in vsftpd: anonymous_enable=NO)."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 23,
+      "check_id": "telnet-open",
+      "severity": "High",
+      "title": "Telnet service is open",
+      "detail": "Telnet sends usernames and passwords as plain text. Anyone on the network can read them.",
+      "fix": "Turn off Telnet. Use SSH instead."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 512,
+      "check_id": "risky-port",
+      "severity": "High",
+      "title": "rexec is reachable from the network",
+      "detail": "The r-services send passwords as plain text and often trust other hosts without any password.",
+      "fix": "Close port 512 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 513,
+      "check_id": "risky-port",
+      "severity": "High",
+      "title": "rlogin is reachable from the network",
+      "detail": "The r-services send passwords as plain text and often trust other hosts without any password.",
+      "fix": "Close port 513 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 514,
+      "check_id": "risky-port",
+      "severity": "High",
+      "title": "rsh is reachable from the network",
+      "detail": "The r-services send passwords as plain text and often trust other hosts without any password.",
+      "fix": "Close port 514 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 3306,
+      "check_id": "cve-possible",
+      "severity": "High",
+      "title": "Possible known vulnerabilities in MySQL 5.0.51a",
+      "detail": "NVD lists these CVEs for this version:\n- CVE-2009-2446 (CVSS 8.5): Multiple format string vulnerabilities in the dispatch_command function in libmysqld/sql_parse.cc in mysqld in MySQL 4.0.0 through 5.0.83 allow remote authenticated users to cause a denial of service \n- CVE-2016-3440 (CVSS 7.7): Unspecified vulnerability in Oracle MySQL 5.7.11 and earlier allows remote authenticated users to affect availability via vectors related to Server: Optimizer.\n- CVE-2008-0226 (CVSS 7.5): Multiple buffer overflows in yaSSL 1.7.5 and earlier, as used in MySQL and possibly other products, allow remote attackers to execute arbitrary code via (1) the ProcessOldClientHello function in hands\n- CVE-2009-4484 (CVSS 7.5): Multiple stack-based buffer overflows in the CertDecoder::GetName function in src/asn.cpp in TaoCrypt in yaSSL before 1.9.9, as used in mysqld in MySQL 5.0.x before 5.0.90, MySQL 5.1.x before 5.1.43, \n- CVE-2020-1967 (CVSS 7.5): Server or client applications that call the SSL_check_chain() function during or after a TLS 1.3 handshake may crash due to a NULL pointer dereference as a result of incorrect handling of the \"signatu\n- ... and 200 more\n\nVersion numbers can hide backported fixes. Check the vendor's notes before you report them.",
+      "fix": "Update MySQL to the latest version, or confirm that your vendor has patched these CVEs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 3632,
+      "check_id": "risky-port",
+      "severity": "High",
+      "title": "distccd is reachable from the network",
+      "detail": "distcc runs compile commands for anyone who can connect (CVE-2004-2687 gives a shell).",
+      "fix": "Close port 3632 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 53,
+      "check_id": "dns-recursion",
+      "severity": "Medium",
+      "title": "DNS server answers recursive queries",
+      "detail": "An open resolver can be used in DNS amplification attacks and for cache poisoning.",
+      "fix": "Allow recursion only for your own clients (BIND: allow-recursion { trusted; };)."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 445,
+      "check_id": "risky-port",
+      "severity": "Medium",
+      "title": "SMB is reachable from the network",
+      "detail": "SMB file sharing has had serious bugs (EternalBlue) and leaks information about the host.",
+      "fix": "Close port 445 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 2049,
+      "check_id": "risky-port",
+      "severity": "Medium",
+      "title": "NFS is reachable from the network",
+      "detail": "NFS shares are often exported to everyone, so attackers can read or write files.",
+      "fix": "Close port 2049 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 3306,
+      "check_id": "risky-port",
+      "severity": "Medium",
+      "title": "MySQL is reachable from the network",
+      "detail": "A database should not be reachable from the network. Attackers try default passwords.",
+      "fix": "Close port 3306 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 5432,
+      "check_id": "risky-port",
+      "severity": "Medium",
+      "title": "PostgreSQL is reachable from the network",
+      "detail": "A database should not be reachable from the network. Attackers try default passwords.",
+      "fix": "Close port 5432 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 5900,
+      "check_id": "risky-port",
+      "severity": "Medium",
+      "title": "VNC is reachable from the network",
+      "detail": "VNC often uses weak or no passwords and sends data without encryption.",
+      "fix": "Close port 5900 with a firewall, or allow it only from trusted admin IPs."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 21,
+      "check_id": "version-disclosure",
+      "severity": "Low",
+      "title": "Service shows its version: vsftpd 2.3.4",
+      "detail": "The banner tells attackers the exact version, so they can look up known bugs quickly.",
+      "fix": "Hide the version in the service settings (for example ServerTokens Prod in Apache). Keep the software updated."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 22,
+      "check_id": "version-disclosure",
+      "severity": "Low",
+      "title": "Service shows its version: OpenSSH 4.7p1",
+      "detail": "The banner tells attackers the exact version, so they can look up known bugs quickly.",
+      "fix": "Hide the version in the service settings (for example ServerTokens Prod in Apache). Keep the software updated."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 80,
+      "check_id": "version-disclosure",
+      "severity": "Low",
+      "title": "Service shows its version: Apache httpd 2.2.8",
+      "detail": "The banner tells attackers the exact version, so they can look up known bugs quickly.",
+      "fix": "Hide the version in the service settings (for example ServerTokens Prod in Apache). Keep the software updated."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 80,
+      "check_id": "http-headers",
+      "severity": "Low",
+      "title": "Security headers are missing",
+      "detail": "Missing: x-frame-options, content-security-policy, x-content-type-options. These headers help browsers stop clickjacking and some XSS attacks.",
+      "fix": "Add the missing headers in the web server or application settings."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 2121,
+      "check_id": "version-disclosure",
+      "severity": "Low",
+      "title": "Service shows its version: ProFTPD 1.3.1",
+      "detail": "The banner tells attackers the exact version, so they can look up known bugs quickly.",
+      "fix": "Hide the version in the service settings (for example ServerTokens Prod in Apache). Keep the software updated."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 3306,
+      "check_id": "version-disclosure",
+      "severity": "Low",
+      "title": "Service shows its version: MySQL 5.0.51a",
+      "detail": "The banner tells attackers the exact version, so they can look up known bugs quickly.",
+      "fix": "Hide the version in the service settings (for example ServerTokens Prod in Apache). Keep the software updated."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 8180,
+      "check_id": "http-default",
+      "severity": "Low",
+      "title": "Default web page is shown ('setup Tomcat successfully')",
+      "detail": "The server was installed and never set up. Forgotten servers are rarely patched.",
+      "fix": "Remove the default page, or turn off the web server if nobody uses it."
+    },
+    {
+      "ip": "192.168.56.101",
+      "port": 8180,
+      "check_id": "http-headers",
+      "severity": "Low",
+      "title": "Security headers are missing",
+      "detail": "Missing: x-frame-options, content-security-policy, x-content-type-options. These headers help browsers stop clickjacking and some XSS attacks.",
+      "fix": "Add the missing headers in the web server or application settings."
+    }
+  ]
+}
