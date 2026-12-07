@@ -15,6 +15,7 @@ CASES = [
     ("220 metasploitable.localdomain ESMTP Postfix (Ubuntu)", 25, ("smtp", "Postfix", "")),
     ("J\x00\x00\x00\n5.0.51a-3ubuntu5\x00", 3306, ("mysql", "MySQL", "5.0.51a")),
     ("+PONG", 6379, ("redis", "Redis", "")),
+    (":irc.Metasploitable.LAN NOTICE AUTH :*** Looking up your hostname...", 6697, ("irc", "", "")),
     ("", 6379, ("redis", "", "")),
     ("", 54321, ("", "", "")),
 ]

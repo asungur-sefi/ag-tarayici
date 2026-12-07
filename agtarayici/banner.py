@@ -34,6 +34,7 @@ RULES = [
     (r"^220[^\n]*SMTP", "smtp", ""),
     (r"^[^\n]{0,4}\n(\d+\.\d+\.\d+[a-z]?)", "mysql", "MySQL"),  # MySQL greeting packet
     (r"^(?:\+PONG|-NOAUTH|-ERR)", "redis", "Redis"),
+    (r"NOTICE AUTH", "irc", ""),
 ]
 
 

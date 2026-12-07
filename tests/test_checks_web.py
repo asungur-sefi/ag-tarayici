@@ -56,6 +56,14 @@ class TestHttpChecks(unittest.TestCase):
         f = check_http_default(IP, Port(port, service="http"), T)
         self.assertEqual((f.check_id, f.severity), ("http-default", "Low"))
 
+    def test_tomcat_default_page(self):
+        # Tomcat 5.5 (Metasploitable 2) and Tomcat 7+ word it differently
+        for text in ["If you're seeing this page via a web browser, it means you've setup Tomcat successfully.",
+                     "If you're seeing this, you've successfully installed Tomcat. Congratulations!"]:
+            with self.subTest(text=text):
+                port = start_http({"/": (200, f"<html><body><p>{text}</p></body></html>")})
+                self.assertIsNotNone(check_http_default(IP, Port(port, service="http"), T))
+
     def test_normal_page_no_findings(self):
         port = start_http({"/": (200, "<h1>My shop</h1>")}, SAFE_HEADERS)
         p = Port(port, service="http")

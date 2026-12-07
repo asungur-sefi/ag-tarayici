@@ -3,6 +3,7 @@ A check never raises: a network error means "could not prove it", so None."""
 
 import ftplib
 import http.client
+import re
 import socket
 import ssl
 import sys
@@ -40,6 +41,11 @@ RISKY_PORTS = {
     5432: ("PostgreSQL", "Medium", "A database should not be reachable from the network. Attackers try default passwords."),
     1433: ("MSSQL", "Medium", "A database should not be reachable from the network. Attackers try default passwords."),
     27017: ("MongoDB", "Medium", "Old MongoDB setups often have no password at all."),
+    512: ("rexec", "High", "The r-services send passwords as plain text and often trust other hosts without any password."),
+    513: ("rlogin", "High", "The r-services send passwords as plain text and often trust other hosts without any password."),
+    514: ("rsh", "High", "The r-services send passwords as plain text and often trust other hosts without any password."),
+    3632: ("distccd", "High", "distcc runs compile commands for anyone who can connect (CVE-2004-2687 gives a shell)."),
+    2049: ("NFS", "Medium", "NFS shares are often exported to everyone, so attackers can read or write files."),
 }
 DEV_PORTS = {8000, 8080, 5000, 8888}
 
@@ -50,6 +56,21 @@ def check_telnet(ip: str, port: Port, timeout: float) -> Finding | None:
     return Finding(ip, port.number, "telnet-open", "High", "Telnet service is open",
                    "Telnet sends usernames and passwords as plain text. Anyone on the network can read them.",
                    "Turn off Telnet. Use SSH instead.")
+
+
+# Last line of the banner looks like a shell prompt: user@host:/path# , sh-4.2# , bash-5.1$
+SHELL_PROMPT = re.compile(r"^(?:\S+@\S+:\S*|(?:ba)?sh-[\d.]+)[#$]$")
+
+
+def check_open_shell(ip: str, port: Port, timeout: float) -> Finding | None:
+    """Only reads the banner; we never send a command."""
+    lines = port.banner.rstrip().splitlines()
+    if not lines or not SHELL_PROMPT.match(lines[-1].strip()):
+        return None
+    return Finding(ip, port.number, "open-shell", "Critical", "Shell prompt without login",
+                   f"The service shows a command prompt ('{lines[-1].strip()}') before any password. "
+                   "Anyone who connects can run commands (a backdoor or bind shell).",
+                   "Find and stop the process on this port. Treat the host as compromised and investigate.")
 
 
 def check_risky_port(ip: str, port: Port, timeout: float) -> Finding | None:
@@ -126,7 +147,8 @@ def check_elastic_noauth(ip: str, port: Port, timeout: float) -> Finding | None:
 
 
 DEFAULT_PAGES = ["It works!", "Apache2 Ubuntu Default Page", "Welcome to nginx!",
-                 "IIS Windows Server", "Internet Information Services"]
+                 "IIS Windows Server", "Internet Information Services",
+                 "setup Tomcat successfully", "successfully installed Tomcat"]
 SECURITY_HEADERS = ["x-frame-options", "content-security-policy", "x-content-type-options"]
 
 
@@ -241,7 +263,7 @@ def _tls_old_untested(ip: str, port: Port) -> Finding:
                    "Test with another tool, for example: nmap --script ssl-enum-ciphers -p PORT HOST")
 
 
-CHECKS = [check_telnet, check_risky_port, check_version_disclosure,
+CHECKS = [check_telnet, check_open_shell, check_risky_port, check_version_disclosure,
           check_ftp_anon, check_redis_noauth, check_docker_api, check_elastic_noauth,
           check_http_dirlist, check_http_default, check_http_headers, check_tls_cert, check_tls_old]
 

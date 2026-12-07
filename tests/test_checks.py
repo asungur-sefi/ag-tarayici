@@ -4,7 +4,7 @@ import unittest
 from unittest import mock
 
 from agtarayici import checks
-from agtarayici.checks import check_risky_port, check_telnet, check_version_disclosure, run_checks
+from agtarayici.checks import check_open_shell, check_risky_port, check_telnet, check_version_disclosure, run_checks
 from agtarayici.models import Host, Port
 
 IP = "127.0.0.1"
@@ -24,6 +24,18 @@ class TestPortChecks(unittest.TestCase):
         dev = check_risky_port(IP, Port(8080), T)
         self.assertEqual((dev.check_id, dev.severity), ("risky-port", "Info"))
         self.assertIsNone(check_risky_port(IP, Port(22), T))
+        for number, severity in [(512, "High"), (513, "High"), (514, "High"), (3632, "High"), (2049, "Medium")]:
+            with self.subTest(port=number):
+                self.assertEqual(check_risky_port(IP, Port(number), T).severity, severity)
+
+    def test_open_shell(self):
+        for banner in ["root@metasploitable:/# ", "www-data@web:~$ ", "sh-4.2# "]:
+            with self.subTest(banner=banner):
+                f = check_open_shell(IP, Port(1524, banner=banner), T)
+                self.assertEqual((f.check_id, f.severity), ("open-shell", "Critical"))
+        for banner in ["", "220 (vsFTPd 2.3.4)\r\n", "SSH-2.0-OpenSSH_4.7p1\n", "# comment line\nmore"]:
+            with self.subTest(banner=banner):
+                self.assertIsNone(check_open_shell(IP, Port(1524, banner=banner), T))
 
     def test_version_disclosure(self):
         f = check_version_disclosure(IP, Port(21, product="vsftpd", version="2.3.4"), T)
