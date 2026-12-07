@@ -17,7 +17,6 @@ class Port:
 @dataclass
 class Host:
     ip: str
-    alive: bool = True
     os_guess: str = "Unknown"
     ports: list[Port] = field(default_factory=list)  # open ports only
     closed: int = 0

@@ -3,7 +3,7 @@ import socket
 import ssl
 
 TLS_PORTS = {443, 465, 636, 993, 995, 8443}
-HTTP_PORTS = {80, 443, 2375, 5000, 8000, 8008, 8080, 8443, 8888, 9200}
+HTTP_PORTS = {80, 443, 5000, 8000, 8008, 8080, 8443, 8888}
 
 SERVICE_NAMES = {
     21: "ftp", 22: "ssh", 23: "telnet", 25: "smtp", 53: "dns", 80: "http",
@@ -65,11 +65,12 @@ def grab_banner(ip: str, port: int, timeout: float) -> str:
                 ctx = ssl.create_default_context()
                 ctx.check_hostname = False
                 ctx.verify_mode = ssl.CERT_NONE  # we only read, we do not trust
-                sock = ctx.wrap_socket(raw)
-            data = _recv(sock)
-            if not data:
-                sock.sendall(b"HEAD / HTTP/1.0\r\n\r\n")
+                sock = ctx.wrap_socket(raw)  # takes over raw's connection, so close sock too
+            with sock:
                 data = _recv(sock)
+                if not data:
+                    sock.sendall(b"HEAD / HTTP/1.0\r\n\r\n")
+                    data = _recv(sock)
     except OSError:  # refused, unreachable, TLS failure (ssl.SSLError is an OSError)
         return ""
     text = data.decode("latin-1")  # never fails: every byte maps to one character
